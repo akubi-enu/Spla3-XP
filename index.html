@@ -405,14 +405,40 @@
           <input type="checkbox" id="inputIsPlacement" class="w-5 h-5 accent-[#a3e635] rounded cursor-pointer">
         </label>
 
-        <!-- 1セット（最大5試合）○×チェック -->
-        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
+                <!-- 1セット（最大5試合）○×＆試合ごとのステージ選択 -->
+        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-slate-300">1セット勝敗（最大5試合）</label>
             <span id="matchSummaryBadge" class="text-xs font-bold text-slate-400 tabular-nums">未選択</span>
           </div>
-          <div class="grid grid-cols-5 gap-2" id="matchButtonsContainer"></div>
-          <p class="text-[10px] text-slate-500 text-center">タップで切替：－（未入力） → ○（勝ち） → ×（負け）</p>
+
+          <!-- 勝敗の上：2ステージ選択（任意） -->
+          <div class="grid grid-cols-2 gap-2">
+            <div class="relative">
+              <select id="inputStage1" aria-label="ステージ1"
+                class="w-full appearance-none bg-spla-card border border-spla-border focus:border-spla-cyan rounded-xl px-3 py-2 pr-7 text-xs font-bold text-white outline-none">
+              </select>
+              <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+            <div class="relative">
+              <select id="inputStage2" aria-label="ステージ2"
+                class="w-full appearance-none bg-spla-card border border-spla-border focus:border-spla-cyan rounded-xl px-3 py-2 pr-7 text-xs font-bold text-white outline-none">
+              </select>
+              <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- 5試合：上段○×、下段ステ①/ステ②/未 -->
+          <div class="grid grid-cols-5 gap-1.5" id="matchButtonsContainer"></div>
+
+          <div class="flex items-center justify-between text-[10px] text-slate-500">
+            <span>○×：－→○→×</span>
+            <button type="button" id="btnClearStages" class="font-bold text-slate-400 hover:text-spla-cyan">ステクリア</button>
+          </div>
         </div>
 
         <!-- XP増減 & 結果XP（双方向連動） -->

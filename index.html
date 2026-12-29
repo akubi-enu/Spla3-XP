@@ -813,7 +813,7 @@
 
       const RULE_KEYS = ['area', 'tower', 'rainmaker', 'clam'];
 
-            const STAGES = [
+      const STAGES = [
         'ユノハナ大渓谷', 'ゴンズイ地区', 'ヤガラ市場', 'マテガイ放水路',
         'ナメロウ金属', 'マサバ海峡大橋', 'キンメダイ美術館', 'マヒマヒリゾート＆スパ',
         '海女美術大学', 'チョウザメ造船', 'ザトウマーケット', 'スメーシーワールド',
@@ -822,7 +822,6 @@
         'バイガイ亭', 'ネギトロ炭鉱', 'カジキ空港', 'リュウグウターミナル',
         'デカライン高架下'
       ];
-
 
       let appState = createDefaultState();
       let currentRule = 'area';
@@ -1809,7 +1808,7 @@
           document.getElementById('inputDate').value = getTodayDateStr();
           currentMatches = [null, null, null, null, null];
           currentMatchStages = [0, 0, 0, 0, 0];
-          setSelectedStages([]);
+          setSelectedStages(last?.stages || []);
           document.getElementById('inputIsPlacement').checked = records.length === 0;
           setDiffSign(1);
           document.getElementById('inputDiffAbs').value = '';

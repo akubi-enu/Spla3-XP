@@ -79,7 +79,7 @@
     </div>
   </header>
 
-  <!-- シーズン切り替えバー ＋ 「＋ XPを記録」フルワイドボタン（唯一の記録ボタン） -->
+  <!-- シーズン切り替えバー ＋ 「＋ XPを記録」フルワイドボタン -->
   <div class="bg-[#0f172a]/95 border-b border-spla-border/80 px-3.5 py-2.5">
     <div class="max-w-lg mx-auto space-y-2.5">
       <div class="flex items-center gap-2">
@@ -101,7 +101,6 @@
         </button>
       </div>
 
-      <!-- XPを記録ボタン（シーズン選択バー直下・フルワイド） -->
       <button type="button" id="btnOpenAddModal"
         class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-spla-lime text-slate-950 font-black text-sm shadow-[0_4px_16px_rgba(163,230,53,0.3)] active:scale-[0.98] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
@@ -227,6 +226,31 @@
       </div>
     </section>
 
+    <!-- ステージ別勝率セクション（折りたたみ可能） -->
+    <section class="bg-spla-card border border-spla-border rounded-2xl overflow-hidden shadow">
+      <button type="button" id="btnToggleStageStats"
+        class="w-full px-3.5 py-3 flex items-center justify-between text-left active:bg-slate-800/50 transition">
+        <h2 class="text-sm font-bold text-slate-200 flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-spla-cyan inline-block"></span>
+          ステージ別勝率
+          <span class="text-[11px] font-normal text-slate-400" id="stageStatsCountLabel">(0ステージ)</span>
+        </h2>
+        <svg id="stageStatsChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+        </svg>
+      </button>
+      <div id="stageStatsBody" class="hidden border-t border-spla-border px-3.5 py-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] text-slate-400">今シーズン・現ルール集計</span>
+          <div class="flex bg-[#0f172a] p-0.5 rounded-lg border border-spla-border text-[10px] font-bold">
+            <button type="button" data-sort="rate" class="stage-sort-btn px-2 py-0.5 rounded-md transition">勝率順</button>
+            <button type="button" data-sort="count" class="stage-sort-btn px-2 py-0.5 rounded-md transition">試合数順</button>
+          </div>
+        </div>
+        <div id="stageStatsList" class="space-y-2"></div>
+      </div>
+    </section>
+
     <!-- 履歴リストセクション -->
     <section class="space-y-2.5">
       <div class="flex items-center justify-between px-1">
@@ -285,14 +309,32 @@
           <input type="checkbox" id="inputIsPlacement" class="w-5 h-5 accent-[#a3e635] rounded cursor-pointer">
         </label>
 
-        <!-- 1セット（最大5試合）○×チェック -->
-        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
+        <!-- 1セット（最大5試合）勝敗 ＋ ステージ2択＆未設定 -->
+        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-3">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-300">1セット勝敗（最大5試合）</label>
+            <label class="text-xs font-bold text-slate-300">1セット勝敗 &amp; ステージ（最大5試合）</label>
             <span id="matchSummaryBadge" class="text-xs font-bold text-slate-400 tabular-nums">未選択</span>
           </div>
-          <div class="grid grid-cols-5 gap-2" id="matchButtonsContainer"></div>
-          <p class="text-[10px] text-slate-500 text-center">タップで切替：－（未入力） → ○（勝ち） → ×（負け）</p>
+
+          <!-- ローテーションの2ステージ選択 -->
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="inputStage1" class="block text-[10px] font-bold text-spla-cyan mb-1">① ステージ1</label>
+              <select id="inputStage1" class="stage-select w-full bg-spla-card border border-spla-border focus:border-spla-cyan rounded-xl px-2.5 py-2 text-[11px] font-bold text-white outline-none">
+                <option value="">未設定</option>
+              </select>
+            </div>
+            <div>
+              <label for="inputStage2" class="block text-[10px] font-bold text-spla-amber mb-1">② ステージ2</label>
+              <select id="inputStage2" class="stage-select w-full bg-spla-card border border-spla-border focus:border-spla-amber rounded-xl px-2.5 py-2 text-[11px] font-bold text-white outline-none">
+                <option value="">未設定</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 5試合の勝敗＋ステージ切替ボタン -->
+          <div class="grid grid-cols-5 gap-1.5" id="matchButtonsContainer"></div>
+          <p class="text-[10px] text-slate-500 text-center leading-tight">上段タップで勝敗（－→○→×）／下段タップでステージ（未→①→②）</p>
         </div>
 
         <!-- XP増減 & 結果XP（双方向連動） -->
@@ -322,14 +364,14 @@
           <p class="text-[10px] text-slate-500" id="xpCalcHint">※XP増減を入力すると結果XPを自動計算します（直接入力でもOK）</p>
         </div>
 
-        <!-- 日付（時間なし） -->
+        <!-- 日付 -->
         <div>
           <label for="inputDate" class="block text-xs font-bold text-slate-400 mb-1">日付</label>
           <input type="date" id="inputDate" required
             class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none">
         </div>
 
-        <!-- 使用ブキ（全11ブキ種 プルダウン＋その他手入力のみ） -->
+        <!-- 使用ブキ -->
         <div>
           <label for="inputWeaponSelect" class="block text-xs font-bold text-slate-400 mb-1">使用ブキ</label>
           <div class="relative">
@@ -501,7 +543,7 @@
 
         <!-- メモ -->
         <div>
-          <label for="inputMemo" class="block text-xs font-bold text-slate-400 mb-1">メモ（任意：ステージ・反省点など）</label>
+          <label for="inputMemo" class="block text-xs font-bold text-slate-400 mb-1">メモ（任意：反省点など）</label>
           <textarea id="inputMemo" rows="2" placeholder="例: マサバ好調、最後ノックアウト勝ち！"
             class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm text-white outline-none resize-none"></textarea>
         </div>
@@ -529,7 +571,7 @@
     </div>
   </div>
 
-  <!-- 最高XP 編集モーダル（今シーズン／歴代共通） -->
+  <!-- 最高XP 編集モーダル -->
   <div id="peakModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-xs bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
@@ -596,7 +638,6 @@
         <button type="button" id="btnCloseSettings" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
       </div>
 
-      <!-- シーズン管理 -->
       <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
         <div class="text-xs font-bold text-slate-400">現在のシーズン管理</div>
         <div class="text-sm font-black text-white" id="settingsCurrentSeasonName">---</div>
@@ -627,7 +668,6 @@
           <input type="file" id="inputImportFile" accept=".json,application/json,text/plain" class="hidden">
         </label>
 
-        <!-- JSONテキスト貼り付け復元（Android Chromeフォールバック） -->
         <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
           <label for="pasteJsonTextarea" class="block text-xs font-bold text-slate-300">JSONテキストを貼り付けて復元</label>
           <textarea id="pasteJsonTextarea" rows="3" placeholder='{"version": 2, ...} または {"area": [...]} を貼り付け'
@@ -638,7 +678,6 @@
           <p id="importErrorDetail" class="hidden text-[11px] font-bold text-rose-400 break-words"></p>
         </div>
 
-        <!-- 初期化 -->
         <div class="pt-3 border-t border-spla-border space-y-2">
           <button type="button" id="btnSettingsResetAll" class="w-full py-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-xs font-black text-white active:scale-98">
             全データを初期化（リセット）
@@ -680,21 +719,45 @@
         clam:      { name: 'ガチアサリ',     color: '#f43f5e', rgba: 'rgba(244, 63, 94, 0.16)' }
       };
 
+      const STAGES = [
+        'ユノハナ大渓谷', 'ゴンズイ地区', 'ヤガラ市場', 'マテガイ放水路',
+        'ナメロウ金属', 'マサバ海峡大橋', 'キンメダイ美術館', 'マヒマヒリゾート＆スパ',
+        '海女美術大学', 'チョウザメ造船', 'ザトウマーケット', 'スメーシーワールド',
+        'クサヤ温泉', 'ヒラメが丘団地', 'ナンプラー遺跡', 'マンタマリア号',
+        'タラポートショッピングパーク', 'コンブトラック', 'タカアシ経済特区', 'オヒョウ海運',
+        'バイガイ亭', 'ネギトロ炭鉱', 'カジキ空港', 'リュウグウターミナル'
+      ];
+
       const RULE_KEYS = ['area', 'tower', 'rainmaker', 'clam'];
 
       let appState = createDefaultState();
       let currentRule = 'area';
       let currentRange = 'all';
+      let stageStatsSort = 'rate';
+      let stageStatsOpen = false;
       let chartInstance = null;
       let confirmCallback = null;
 
       let editingRecordId = null;
       let basePrevXp = null;
       let currentMatches = [null, null, null, null, null];
+      let currentMatchStages = [0, 0, 0, 0, 0]; // 0:未設定, 1:ステージ1, 2:ステージ2
       let currentDiffSign = 1;
       let seasonModalMode = 'create';
       let peakModalMode = 'season';
       let toastTimer = null;
+
+      function populateStageSelects() {
+        document.querySelectorAll('.stage-select').forEach(sel => {
+          sel.innerHTML = '<option value="">未設定</option>';
+          STAGES.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            sel.appendChild(opt);
+          });
+        });
+      }
 
       function createEmptyRuleObj(val) {
         return { area: val, tower: val, rainmaker: val, clam: val };
@@ -757,6 +820,9 @@
         const matches = Array.isArray(raw.matches)
           ? raw.matches.filter(m => m === 'W' || m === 'L').slice(0, 5)
           : [];
+        const matchStages = Array.isArray(raw.matchStages)
+          ? raw.matchStages.slice(0, 5).map(s => (s === 1 || s === 2 ? s : 0))
+          : [];
         return {
           id: raw.id ? String(raw.id) : generateId('rec'),
           date: normalizeDateStr(raw.date) || getTodayDateStr(),
@@ -764,6 +830,9 @@
           diff: toNumOrNull(raw.diff),
           isPlacement: Boolean(raw.isPlacement),
           matches,
+          matchStages,
+          stage1: raw.stage1 ? String(raw.stage1) : '',
+          stage2: raw.stage2 ? String(raw.stage2) : '',
           weapon: raw.weapon ? String(raw.weapon) : '',
           memo
         };
@@ -967,6 +1036,7 @@
         renderSummary(records);
         renderDraftIndicators();
         renderChart(records);
+        renderStageStats(records);
         renderHistory(records);
       }
 
@@ -1073,6 +1143,69 @@
           diffEl.textContent = '前回比: ---';
           diffEl.className = 'text-[11px] font-bold mt-1 text-slate-500 tabular-nums';
         }
+      }
+
+      function renderStageStats(records) {
+        const statsMap = {};
+        records.forEach(rec => {
+          const matches = Array.isArray(rec.matches) ? rec.matches : [];
+          const mStages = Array.isArray(rec.matchStages) ? rec.matchStages : [];
+          matches.forEach((res, i) => {
+            if (res !== 'W' && res !== 'L') return;
+            const slot = mStages[i];
+            let stageName = '未設定';
+            if (slot === 1 && rec.stage1) stageName = rec.stage1;
+            else if (slot === 2 && rec.stage2) stageName = rec.stage2;
+            if (!statsMap[stageName]) statsMap[stageName] = { name: stageName, wins: 0, losses: 0 };
+            if (res === 'W') statsMap[stageName].wins++;
+            else statsMap[stageName].losses++;
+          });
+        });
+
+        const entries = Object.values(statsMap).map(item => {
+          const total = item.wins + item.losses;
+          return { ...item, total, rate: total > 0 ? (item.wins / total) * 100 : 0 };
+        });
+
+        if (stageStatsSort === 'count') {
+          entries.sort((a, b) => b.total - a.total || b.rate - a.rate);
+        } else {
+          entries.sort((a, b) => b.rate - a.rate || b.total - a.total);
+        }
+
+        const namedCount = entries.filter(e => e.name !== '未設定').length;
+        document.getElementById('stageStatsCountLabel').textContent = `(${namedCount}ステージ)`;
+
+        document.querySelectorAll('.stage-sort-btn').forEach(btn => {
+          btn.className = btn.dataset.sort === stageStatsSort
+            ? 'stage-sort-btn px-2 py-0.5 rounded-md transition bg-spla-cyan text-slate-950 font-black'
+            : 'stage-sort-btn px-2 py-0.5 rounded-md transition text-slate-400 hover:text-white';
+        });
+
+        const listEl = document.getElementById('stageStatsList');
+        if (entries.length === 0) {
+          listEl.innerHTML = '<p class="text-[11px] text-slate-500 text-center py-3">勝敗データのある記録がありません</p>';
+          return;
+        }
+
+        listEl.innerHTML = entries.map(item => {
+          const barColor = item.name === '未設定' ? 'bg-slate-500' : (item.rate >= 50 ? 'bg-spla-lime' : 'bg-spla-pink');
+          const textColor = item.name === '未設定' ? 'text-slate-400' : (item.rate >= 50 ? 'text-spla-lime' : 'text-spla-pink');
+          return `
+            <div class="bg-[#0f172a] border border-spla-border/70 rounded-xl px-3 py-2 space-y-1">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-bold ${item.name === '未設定' ? 'text-slate-400' : 'text-white'} truncate">${escapeHtml(item.name)}</span>
+                <div class="flex items-center gap-2 shrink-0 tabular-nums">
+                  <span class="text-[10px] text-slate-400">${item.wins}勝${item.losses}敗</span>
+                  <span class="font-black ${textColor}">${item.rate.toFixed(1)}%</span>
+                </div>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${item.rate.toFixed(1)}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
 
       function renderDraftIndicators() {
@@ -1227,6 +1360,10 @@
             ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${meta.wins >= meta.losses ? 'bg-spla-lime/15 border-spla-lime/40 text-spla-lime' : 'bg-spla-pink/15 border-spla-pink/40 text-spla-pink'}">${meta.marks} ${meta.label}</span>`
             : '';
 
+          const stageBadges = [];
+          if (rec.stage1) stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-spla-cyan/15 border border-spla-cyan/30 text-spla-cyan text-[10px] font-bold">①${escapeHtml(rec.stage1)}</span>`);
+          if (rec.stage2) stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-spla-amber/15 border border-spla-amber/30 text-spla-amber text-[10px] font-bold">②${escapeHtml(rec.stage2)}</span>`);
+
           const card = document.createElement('div');
           card.className = 'bg-spla-card border border-spla-border rounded-2xl p-3.5 flex items-start justify-between gap-2';
           card.innerHTML = `
@@ -1236,9 +1373,10 @@
                 ${diffHtml}
                 ${matchBadge}
               </div>
-              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
                 <span>${formatFullDate(rec.date)}</span>
                 ${rec.weapon ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 font-bold">${escapeHtml(rec.weapon)}</span>` : ''}
+                ${stageBadges.join('')}
               </div>
               ${rec.memo ? `<p class="text-xs text-slate-300 break-words">${escapeHtml(rec.memo)}</p>` : ''}
             </div>
@@ -1258,20 +1396,41 @@
         const container = document.getElementById('matchButtonsContainer');
         container.innerHTML = '';
         currentMatches.forEach((state, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col gap-1';
+
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.matchIdx = String(idx);
           if (state === 'W') {
-            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-lime bg-spla-lime/20 text-spla-lime font-black text-base active:scale-95 transition';
+            btn.className = 'h-11 rounded-xl border border-spla-lime bg-spla-lime/20 text-spla-lime font-black text-base active:scale-95 transition';
             btn.textContent = '○';
           } else if (state === 'L') {
-            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-pink bg-spla-pink/20 text-spla-pink font-black text-base active:scale-95 transition';
+            btn.className = 'h-11 rounded-xl border border-spla-pink bg-spla-pink/20 text-spla-pink font-black text-base active:scale-95 transition';
             btn.textContent = '×';
           } else {
-            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-border bg-slate-800/70 text-slate-400 font-bold text-sm active:scale-95 transition';
+            btn.className = 'h-11 rounded-xl border border-spla-border bg-slate-800/70 text-slate-400 font-bold text-sm active:scale-95 transition';
             btn.textContent = '－';
           }
-          container.appendChild(btn);
+
+          const sVal = currentMatchStages[idx] || 0;
+          const sBtn = document.createElement('button');
+          sBtn.type = 'button';
+          sBtn.dataset.stageIdx = String(idx);
+          if (sVal === 1) {
+            sBtn.className = 'h-7 rounded-lg border border-spla-cyan/60 bg-spla-cyan/20 text-spla-cyan font-black text-[10px] active:scale-95 transition';
+            sBtn.textContent = 'ステ①';
+          } else if (sVal === 2) {
+            sBtn.className = 'h-7 rounded-lg border border-spla-amber/60 bg-spla-amber/20 text-spla-amber font-black text-[10px] active:scale-95 transition';
+            sBtn.textContent = 'ステ②';
+          } else {
+            sBtn.className = 'h-7 rounded-lg border border-spla-border bg-slate-900 text-slate-500 font-bold text-[10px] active:scale-95 transition';
+            sBtn.textContent = '未';
+          }
+
+          wrap.appendChild(btn);
+          wrap.appendChild(sBtn);
+          container.appendChild(wrap);
         });
 
         const wins = currentMatches.filter(m => m === 'W').length;
@@ -1386,6 +1545,9 @@
           document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} の記録を再開`;
           document.getElementById('inputDate').value = normalizeDateStr(draft.date) || getTodayDateStr();
           currentMatches = [0, 1, 2, 3, 4].map(i => (draft.matches?.[i] === 'W' || draft.matches?.[i] === 'L' ? draft.matches[i] : null));
+          currentMatchStages = [0, 1, 2, 3, 4].map(i => (draft.matchStages?.[i] === 1 || draft.matchStages?.[i] === 2 ? draft.matchStages[i] : 0));
+          document.getElementById('inputStage1').value = draft.stage1 || '';
+          document.getElementById('inputStage2').value = draft.stage2 || '';
           document.getElementById('inputIsPlacement').checked = Boolean(draft.isPlacement);
           setDiffSign(draft.diffSign === -1 ? -1 : 1);
           document.getElementById('inputDiffAbs').value = draft.diffAbs || '';
@@ -1396,6 +1558,9 @@
           document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} のXPを記録`;
           document.getElementById('inputDate').value = getTodayDateStr();
           currentMatches = [null, null, null, null, null];
+          currentMatchStages = [0, 0, 0, 0, 0];
+          document.getElementById('inputStage1').value = last?.stage1 || '';
+          document.getElementById('inputStage2').value = last?.stage2 || '';
           document.getElementById('inputIsPlacement').checked = records.length === 0;
           setDiffSign(1);
           document.getElementById('inputDiffAbs').value = '';
@@ -1422,6 +1587,9 @@
         document.getElementById('editDeleteSection').classList.remove('hidden');
         document.getElementById('inputDate').value = normalizeDateStr(target.date) || getTodayDateStr();
         currentMatches = [0, 1, 2, 3, 4].map(i => (target.matches?.[i] === 'W' || target.matches?.[i] === 'L' ? target.matches[i] : null));
+        currentMatchStages = [0, 1, 2, 3, 4].map(i => (target.matchStages?.[i] === 1 || target.matchStages?.[i] === 2 ? target.matchStages[i] : 0));
+        document.getElementById('inputStage1').value = target.stage1 || '';
+        document.getElementById('inputStage2').value = target.stage2 || '';
         document.getElementById('inputIsPlacement').checked = Boolean(target.isPlacement);
         document.getElementById('inputXp').value = target.xp.toFixed(1);
         if (!target.isPlacement && basePrevXp !== null) {
@@ -1451,6 +1619,9 @@
           date: document.getElementById('inputDate').value || getTodayDateStr(),
           isPlacement: document.getElementById('inputIsPlacement').checked,
           matches: [...currentMatches],
+          matchStages: [...currentMatchStages],
+          stage1: document.getElementById('inputStage1').value || '',
+          stage2: document.getElementById('inputStage2').value || '',
           diffSign: currentDiffSign,
           diffAbs: document.getElementById('inputDiffAbs').value,
           xp: document.getElementById('inputXp').value,
@@ -1477,9 +1648,20 @@
         const weapon = wSel === '__other__' ? document.getElementById('inputWeaponCustom').value.trim() : wSel;
         const dateVal = normalizeDateStr(document.getElementById('inputDate').value) || getTodayDateStr();
         const memo = document.getElementById('inputMemo').value.trim();
-        const played = currentMatches.filter(m => m === 'W' || m === 'L');
-        const diffAbsRaw = parseFloat(document.getElementById('inputDiffAbs').value);
+        const stage1 = document.getElementById('inputStage1').value || '';
+        const stage2 = document.getElementById('inputStage2').value || '';
 
+        // 勝敗が入力されているスロットに合わせてmatchStagesを詰める
+        const played = [];
+        const playedStages = [];
+        currentMatches.forEach((m, i) => {
+          if (m === 'W' || m === 'L') {
+            played.push(m);
+            playedStages.push(currentMatchStages[i] || 0);
+          }
+        });
+
+        const diffAbsRaw = parseFloat(document.getElementById('inputDiffAbs').value);
         let diffVal = null;
         if (!isPlace) {
           if (basePrevXp !== null) diffVal = Math.round((xpVal - basePrevXp) * 10) / 10;
@@ -1498,7 +1680,19 @@
           if (prevAllTime !== null) updatedMsgs.push('歴代最高XP更新');
         }
 
-        const payload = { date: dateVal, xp: xpVal, diff: diffVal, isPlacement: isPlace, matches: played, weapon, memo };
+        const payload = {
+          date: dateVal,
+          xp: xpVal,
+          diff: diffVal,
+          isPlacement: isPlace,
+          matches: played,
+          matchStages: playedStages,
+          stage1,
+          stage2,
+          weapon,
+          memo
+        };
+
         if (editingRecordId) {
           const idx = season.data[currentRule].findIndex(r => r.id === editingRecordId);
           if (idx !== -1) {
@@ -1683,6 +1877,7 @@
       }
 
       document.addEventListener('DOMContentLoaded', () => {
+        populateStageSelects();
         loadFromStorage();
         renderAll();
 
@@ -1746,6 +1941,18 @@
           appState.showAllTimeLine = e.target.checked;
           saveToStorage();
           renderChart(getSortedRecords(currentRule));
+        });
+
+        document.getElementById('btnToggleStageStats').addEventListener('click', () => {
+          stageStatsOpen = !stageStatsOpen;
+          document.getElementById('stageStatsBody').classList.toggle('hidden', !stageStatsOpen);
+          document.getElementById('stageStatsChevron').style.transform = stageStatsOpen ? 'rotate(180deg)' : '';
+        });
+        document.querySelectorAll('.stage-sort-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            stageStatsSort = btn.dataset.sort;
+            renderStageStats(getSortedRecords(currentRule));
+          });
         });
 
         document.getElementById('btnResumeDraft').addEventListener('click', openAddModal);
@@ -1821,12 +2028,21 @@
           document.getElementById('inputWeaponCustom').classList.toggle('hidden', e.target.value !== '__other__');
         });
         document.getElementById('matchButtonsContainer').addEventListener('click', (e) => {
-          const btn = e.target.closest('button[data-match-idx]');
-          if (!btn) return;
-          const idx = parseInt(btn.dataset.matchIdx, 10);
-          const cur = currentMatches[idx];
-          currentMatches[idx] = cur === null ? 'W' : cur === 'W' ? 'L' : null;
-          renderMatchButtons();
+          const mBtn = e.target.closest('button[data-match-idx]');
+          if (mBtn) {
+            const idx = parseInt(mBtn.dataset.matchIdx, 10);
+            const cur = currentMatches[idx];
+            currentMatches[idx] = cur === null ? 'W' : cur === 'W' ? 'L' : null;
+            renderMatchButtons();
+            return;
+          }
+          const sBtn = e.target.closest('button[data-stage-idx]');
+          if (sBtn) {
+            const idx = parseInt(sBtn.dataset.stageIdx, 10);
+            const cur = currentMatchStages[idx] || 0;
+            currentMatchStages[idx] = cur === 0 ? 1 : cur === 1 ? 2 : 0;
+            renderMatchButtons();
+          }
         });
         document.getElementById('btnSaveDraft').addEventListener('click', saveDraft);
         document.getElementById('xpForm').addEventListener('submit', handleSaveRecord);

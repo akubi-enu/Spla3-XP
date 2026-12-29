@@ -54,13 +54,14 @@
       margin: 0;
     }
     input[type=number] { -moz-appearance: textfield; }
-    .pb-safe { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
+    /* 下部固定タブバー分の余白 */
+    .pb-safe { padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
   <!-- ヘッダー -->
-  <header class="sticky top-0 z-30 bg-[#0f172a]/90 backdrop-blur-md border-b border-spla-border px-4 py-3">
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-spla-border px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-spla-lime text-slate-950 font-black text-lg flex items-center justify-center shadow-[0_0_12px_rgba(163,230,53,0.4)]">
@@ -101,6 +102,7 @@
         </button>
       </div>
 
+      <!-- XPを記録ボタン -->
       <button type="button" id="btnOpenAddModal"
         class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-spla-lime text-slate-950 font-black text-sm shadow-[0_4px_16px_rgba(163,230,53,0.3)] active:scale-[0.98] transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
@@ -174,13 +176,13 @@
       </label>
     </section>
 
-    <!-- 途中保存（下書き）再開バナー -->
+    <!-- 自動保存・次回持ち越し 再開バナー -->
     <section id="draftBanner" class="hidden bg-amber-950/40 border border-spla-amber/50 rounded-2xl p-3.5 shadow">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1 space-y-1">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-spla-amber animate-pulse"></span>
-            <span class="text-xs font-black text-spla-amber">途中保存あり</span>
+            <span class="text-xs font-black text-spla-amber" id="draftStatusLabel">自動保存あり</span>
             <span class="text-[11px] text-slate-400" id="draftDateLabel"></span>
           </div>
           <div class="text-sm font-black text-white tracking-wider" id="draftMatchesLabel"></div>
@@ -226,31 +228,6 @@
       </div>
     </section>
 
-    <!-- ステージ別勝率セクション（折りたたみ可能） -->
-    <section class="bg-spla-card border border-spla-border rounded-2xl overflow-hidden shadow">
-      <button type="button" id="btnToggleStageStats"
-        class="w-full px-3.5 py-3 flex items-center justify-between text-left active:bg-slate-800/50 transition">
-        <h2 class="text-sm font-bold text-slate-200 flex items-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-spla-cyan inline-block"></span>
-          ステージ別勝率
-          <span class="text-[11px] font-normal text-slate-400" id="stageStatsCountLabel">(0ステージ)</span>
-        </h2>
-        <svg id="stageStatsChevron" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-        </svg>
-      </button>
-      <div id="stageStatsBody" class="hidden border-t border-spla-border px-3.5 py-3 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] text-slate-400">今シーズン・現ルール集計</span>
-          <div class="flex bg-[#0f172a] p-0.5 rounded-lg border border-spla-border text-[10px] font-bold">
-            <button type="button" data-sort="rate" class="stage-sort-btn px-2 py-0.5 rounded-md transition">勝率順</button>
-            <button type="button" data-sort="count" class="stage-sort-btn px-2 py-0.5 rounded-md transition">試合数順</button>
-          </div>
-        </div>
-        <div id="stageStatsList" class="space-y-2"></div>
-      </div>
-    </section>
-
     <!-- 履歴リストセクション -->
     <section class="space-y-2.5">
       <div class="flex items-center justify-between px-1">
@@ -262,110 +239,27 @@
 
   </main>
 
-  <!-- 下部固定ルール切り替えタブバー（実物準拠SVGアイコン・黒フチなし統一） -->
+  <!-- 下部固定ルール切り替えタブバー -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-t border-spla-border px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
     <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
-      <!-- エリア：4層ひし形フレーム＋底部4隅の丸ポッチ -->
-      <button type="button" data-rule="area" class="rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-area" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <svg class="w-7 h-7 mb-0.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#0d9488"/>
-              <stop offset="100%" stop-color="#2dd4bf"/>
-            </linearGradient>
-          </defs>
-          <polygon points="16,18 28,23.5 16,29 4,23.5" fill="none" stroke="#14f1c6" stroke-width="2.4" stroke-linejoin="round"/>
-          <circle cx="4" cy="23.5" r="2.2" fill="#14f1c6"/>
-          <circle cx="28" cy="23.5" r="2.2" fill="#14f1c6"/>
-          <circle cx="16" cy="29" r="2.2" fill="#14f1c6"/>
-          <circle cx="16" cy="18" r="2.2" fill="#14f1c6"/>
-          <polygon points="16,13 28,18.5 16,24 4,18.5" fill="none" stroke="#0fb89f" stroke-width="2.2" stroke-linejoin="round"/>
-          <polygon points="16,8 28,13.5 16,19 4,13.5" fill="none" stroke="#10a695" stroke-width="2.2" stroke-linejoin="round"/>
-          <polygon points="16,3 28,8.5 16,14 4,8.5" fill="none" stroke="url(#areaGrad)" stroke-width="2.2" stroke-linejoin="round"/>
-        </svg>
+      <button type="button" data-rule="area" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-area" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🟩</span>
         エリア
       </button>
-
-      <!-- ヤグラ：立体台座＋紫枠＋上部三角支柱 -->
-      <button type="button" data-rule="tower" class="rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-tower" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <svg class="w-7 h-7 mb-0.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <polygon points="6,16.5 16,21.5 16,29.5 6,24.5" fill="#1f1b24" stroke="#6d28d9" stroke-width="1.3"/>
-          <polygon points="16,21.5 26,16.5 26,24.5 16,29.5" fill="#19161e" stroke="#6d28d9" stroke-width="1.3"/>
-          <path d="M8.5,20 L13.5,25 M13.5,21.5 L8.5,23.5" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="1 1.1"/>
-          <path d="M18.5,25 L23.5,20 M18.5,21.5 L23.5,23.5" stroke="#e2e8f0" stroke-width="1.1" stroke-dasharray="1 1.1"/>
-          <polygon points="16,10.5 28.5,16 16,21.5 3.5,16" fill="#cbd5e1" stroke="#94a3b8" stroke-width="0.8" stroke-linejoin="round"/>
-          <polygon points="16,12.3 24.5,16 16,19.7 7.5,16" fill="#1e293b"/>
-          <polygon points="12.5,8.5 16,10.2 16,16.8 12.5,15.1" fill="#cbd5e1"/>
-          <polygon points="16,10.2 19.5,8.5 19.5,15.1 16,16.8" fill="#94a3b8"/>
-          <polygon points="12.5,10.6 16,12.3 16,14.8 12.5,13.1" fill="#6326f5"/>
-          <polygon points="16,12.3 19.5,10.6 19.5,13.1 16,14.8" fill="#4c1d95"/>
-          <path d="M16,2.5 L12,9 M16,2.5 L20,9 M16,2.5 L16,10.2" stroke="#cbd5e1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          <polygon points="16,4.8 13.8,8.5 16,9.5" fill="#6326f5"/>
-          <polygon points="16,4.8 18.2,8.5 16,9.5" fill="#4c1d95"/>
-        </svg>
+      <button type="button" data-rule="tower" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-tower" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🗼</span>
         ヤグラ
       </button>
-
-      <!-- ホコ：下顎が出ない丸っこいシャチホコ＋上顎の縁・牙＋扇状胸ビレ＋黒フチなし -->
-      <button type="button" data-rule="rainmaker" class="rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-rainmaker" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <svg class="w-7 h-7 mb-0.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="hokoBodyGrad" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="50%" stop-color="#facc15"/>
-              <stop offset="100%" stop-color="#ca8a04"/>
-            </linearGradient>
-            <linearGradient id="hokoMouthGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#a16207"/>
-              <stop offset="100%" stop-color="#eab308"/>
-            </linearGradient>
-            <linearGradient id="hokoFinGrad" x1="0" y1="0" x2="1" y2="0.4">
-              <stop offset="0%" stop-color="#facc15"/>
-              <stop offset="100%" stop-color="#fef9c3"/>
-            </linearGradient>
-          </defs>
-          <path d="M17 12.5 C17.5 8.5 15 6.8 12.8 7.5 C13.5 4.2 19 3 23 5.2 C24.2 5.9 23.8 7.8 21.8 8.8 C22.5 10.5 22 12.8 20.5 15 Z" fill="url(#hokoBodyGrad)"/>
-          <path d="M15.2 5.8 C17 4.4 19.8 4.2 21.2 5.2" stroke="#fef9c3" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.7"/>
-          <path d="M6.8 17 C6.5 13 9.5 11 13.5 11.2 C17.5 11.4 21.5 13.5 21.8 18.8 C22 24.2 17 27.5 11.5 27 C9.2 26.8 7.8 25.5 7.4 23.5 C6.5 22 6.8 19 6.8 17 Z" fill="url(#hokoBodyGrad)"/>
-          <polygon points="8.5,14 12.2,9.8 12.6,14.2" fill="#fde047"/>
-          <path d="M6.2 18.2 C8.5 17.5 12 17.5 13.2 19.2 C14.2 20.8 13.8 24.8 11.2 26 C9 26.5 7 25.2 6.5 23.2 C6 21.5 5.8 19.8 6.2 18.2 Z" fill="url(#hokoMouthGrad)"/>
-          <path d="M4.8 17.6 C4.8 16.2 6.2 15.8 8 16 C10.5 16.2 12.8 16.8 13.8 18.8 C14.2 19.8 14.2 21.5 13.6 22.8" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-          <polygon points="7,17.8 7.8,21.4 8.7,18" fill="#fef08a"/>
-          <polygon points="10.8,18.2 11.6,21.2 12.4,18.6" fill="#fef08a"/>
-          <circle cx="9.2" cy="24.2" r="0.9" fill="#fde047" fill-opacity="0.85"/>
-          <circle cx="11.2" cy="24.2" r="0.9" fill="#fde047" fill-opacity="0.85"/>
-          <circle cx="9.8" cy="14.6" r="2.2" fill="#fef9c3" fill-opacity="0.85"/>
-          <circle cx="9.8" cy="14.6" r="0.95" fill="#ca8a04"/>
-          <circle cx="6.8" cy="14.2" r="1.4" fill="#fef9c3" fill-opacity="0.75"/>
-          <ellipse cx="14.8" cy="14.5" rx="2" ry="1.2" fill="#fef9c3" fill-opacity="0.65" transform="rotate(-18 14.8 14.5)"/>
-          <path d="M18.2 18.8 L26 14 C27.2 15.6 27.6 17.6 27.2 19.2 L19.2 22 Z" fill="url(#hokoFinGrad)"/>
-          <path d="M19.5 19.6 L26 16.4 M19.8 20.6 L26.6 18" stroke="#fef9c3" stroke-width="0.9" stroke-opacity="0.8"/>
-        </svg>
+      <button type="button" data-rule="rainmaker" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-rainmaker" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🐟</span>
         ホコ
       </button>
-
-      <!-- アサリ：黄色×黄土色ストライプのシェル -->
-      <button type="button" data-rule="clam" class="rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-clam" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <svg class="w-7 h-7 mb-0.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-          <defs>
-            <clipPath id="clamClip">
-              <path d="M16 5.5 C23.5 5.5 28.5 13 28.5 18.8 C28.5 23.8 23.2 26.5 16 26.5 C8.8 26.5 3.5 23.8 3.5 18.8 C3.5 13 8.5 5.5 16 5.5 Z"/>
-            </clipPath>
-          </defs>
-          <path d="M16 8 C23.5 8 28.5 14.5 28.5 20.3 C28.5 25.3 23.2 28 16 28 C8.8 28 3.5 25.3 3.5 20.3 C3.5 14.5 8.5 8 16 8 Z" fill="#854d0e"/>
-          <g clip-path="url(#clamClip)">
-            <rect x="0" y="0" width="32" height="32" fill="#eab308"/>
-            <path d="M-2 10 L14 26 L9 30 L-6 15 Z" fill="#fef08a"/>
-            <path d="M2 5 L22 25 L17 29 L-2 10 Z" fill="#a16207"/>
-            <path d="M10 3 L29 22 L24 26 L6 8 Z" fill="#fde047"/>
-            <path d="M18 3 L34 19 L30 23 L14 7 Z" fill="#a16207"/>
-          </g>
-          <ellipse cx="11.5" cy="12" rx="3.2" ry="2.4" fill="#fef9c3" fill-opacity="0.55" transform="rotate(-15 11.5 12)"/>
-        </svg>
+      <button type="button" data-rule="clam" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-clam" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🐚</span>
         アサリ
       </button>
     </div>
@@ -374,21 +268,19 @@
   <!-- 記録追加・編集モーダル -->
   <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
     <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
-        <button type="button" id="btnBackAddModal" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-          </svg>
-          戻る
-        </button>
-        <h3 class="text-sm font-black text-white flex items-center gap-1.5 truncate">
-          <span class="w-2.5 h-2.5 rounded-full bg-spla-lime shrink-0" id="modalAccentDot"></span>
-          <span id="modalTitleText" class="truncate">ガチエリア のXPを記録</span>
-        </h3>
-        <button type="button" id="btnCloseAddModal" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
+      <div class="flex items-center justify-between">
+        <div class="min-w-0">
+          <h3 class="text-base font-black text-white flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-spla-lime" id="modalAccentDot"></span>
+            <span id="modalTitleText">ガチエリア のXPを記録</span>
+          </h3>
+          <p id="autoSaveBadge" class="text-[10px] font-bold text-spla-amber mt-0.5 ml-4 hidden">※記入内容は自動で保存されます</p>
+        </div>
+        <button type="button" id="btnCloseAddModal" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="閉じる">✕</button>
       </div>
 
       <form id="xpForm" class="space-y-3.5">
+        <!-- 初回（計測）フラグ -->
         <label class="flex items-center justify-between bg-[#0f172a] border border-spla-border rounded-2xl px-4 py-3 cursor-pointer">
           <div>
             <span class="text-xs font-bold text-slate-200 block">初回・計測として記録</span>
@@ -397,29 +289,17 @@
           <input type="checkbox" id="inputIsPlacement" class="w-5 h-5 accent-[#a3e635] rounded cursor-pointer">
         </label>
 
-        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-3">
+        <!-- 1セット（最大5試合）○×チェック -->
+        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-slate-300">1セット勝敗 &amp; ステージ（最大5試合）</label>
+            <label class="text-xs font-bold text-slate-300">1セット勝敗（最大5試合）</label>
             <span id="matchSummaryBadge" class="text-xs font-bold text-slate-400 tabular-nums">未選択</span>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="inputStage1" class="block text-[10px] font-bold text-spla-cyan mb-1">① ステージ1</label>
-              <select id="inputStage1" class="stage-select w-full bg-spla-card border border-spla-border focus:border-spla-cyan rounded-xl px-2.5 py-2 text-[11px] font-bold text-white outline-none">
-                <option value="">未設定</option>
-              </select>
-            </div>
-            <div>
-              <label for="inputStage2" class="block text-[10px] font-bold text-spla-amber mb-1">② ステージ2</label>
-              <select id="inputStage2" class="stage-select w-full bg-spla-card border border-spla-border focus:border-spla-amber rounded-xl px-2.5 py-2 text-[11px] font-bold text-white outline-none">
-                <option value="">未設定</option>
-              </select>
-            </div>
-          </div>
-          <div class="grid grid-cols-5 gap-1.5" id="matchButtonsContainer"></div>
-          <p class="text-[10px] text-slate-500 text-center leading-tight">上段タップで勝敗（－→○→×）／下段タップでステージ（未→①→②）</p>
+          <div class="grid grid-cols-5 gap-2" id="matchButtonsContainer"></div>
+          <p class="text-[10px] text-slate-500 text-center">タップで切替：－（未入力） → ○（勝ち） → ×（負け）</p>
         </div>
 
+        <!-- XP増減 & 結果XP（双方向連動） -->
         <div class="bg-[#0f172a]/70 border border-spla-border rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between text-[11px]" id="prevXpRefRow">
             <span class="font-bold text-slate-400">基準（直前のXP）</span>
@@ -446,12 +326,14 @@
           <p class="text-[10px] text-slate-500" id="xpCalcHint">※XP増減を入力すると結果XPを自動計算します（直接入力でもOK）</p>
         </div>
 
+        <!-- 日付（時間なし） -->
         <div>
           <label for="inputDate" class="block text-xs font-bold text-slate-400 mb-1">日付</label>
           <input type="date" id="inputDate" required
             class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none">
         </div>
 
+        <!-- 使用ブキ（全11ブキ種 プルダウン＋その他手入力のみ） -->
         <div>
           <label for="inputWeaponSelect" class="block text-xs font-bold text-slate-400 mb-1">使用ブキ</label>
           <div class="relative">
@@ -621,21 +503,23 @@
             class="hidden mt-2 w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none">
         </div>
 
+        <!-- メモ -->
         <div>
-          <label for="inputMemo" class="block text-xs font-bold text-slate-400 mb-1">メモ（任意：反省点など）</label>
+          <label for="inputMemo" class="block text-xs font-bold text-slate-400 mb-1">メモ（任意：ステージ・反省点など）</label>
           <textarea id="inputMemo" rows="2" placeholder="例: マサバ好調、最後ノックアウト勝ち！"
             class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm text-white outline-none resize-none"></textarea>
         </div>
 
         <div class="flex gap-2.5 pt-1">
-          <button type="button" id="btnSaveDraft" class="flex-1 py-3 rounded-2xl bg-slate-800 border border-spla-amber/50 text-spla-amber font-black text-sm active:scale-95 transition">
-            途中保存
+          <button type="button" id="btnSaveDraft" class="flex-1 py-3 rounded-2xl bg-slate-800 border border-spla-amber/50 text-spla-amber font-black text-xs sm:text-sm active:scale-95 transition">
+            次回に持ち越し
           </button>
-          <button type="submit" id="btnSubmitRecord" class="flex-[1.6] py-3 rounded-2xl bg-spla-lime text-slate-950 font-black text-base active:scale-95 transition">
+          <button type="submit" id="btnSubmitRecord" class="flex-[1.5] py-3 rounded-2xl bg-spla-lime text-slate-950 font-black text-base active:scale-95 transition">
             保存する
           </button>
         </div>
 
+        <!-- 編集時のみ表示する削除ボタン -->
         <div id="editDeleteSection" class="hidden pt-2 border-t border-spla-border">
           <button type="button" id="btnDeleteRecordInModal"
             class="w-full py-2.5 rounded-xl bg-rose-950/50 border border-rose-800/60 text-rose-300 text-xs font-bold hover:bg-rose-900/50 active:scale-95 transition flex items-center justify-center gap-1.5">
@@ -649,18 +533,12 @@
     </div>
   </div>
 
-  <!-- 最高XP 編集モーダル -->
+  <!-- 最高XP 編集モーダル（今シーズン／歴代共通） -->
   <div id="peakModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-xs bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between gap-2">
-        <button type="button" id="btnBackPeakModal" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-xl bg-slate-800 border border-spla-border text-[11px] font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-          </svg>
-          戻る
-        </button>
-        <h3 class="text-sm font-black text-white truncate" id="peakModalTitle">最高XPを編集</h3>
-        <button type="button" id="btnClosePeakModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white" id="peakModalTitle">最高XPを編集</h3>
+        <button type="button" id="btnClosePeakModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
       </div>
       <p class="text-[11px] text-slate-400 leading-relaxed" id="peakModalDesc"></p>
       <form id="peakForm" class="space-y-3">
@@ -679,15 +557,9 @@
   <!-- シーズン追加・編集モーダル -->
   <div id="seasonModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between gap-2">
-        <button type="button" id="btnBackSeasonModal" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-xl bg-slate-800 border border-spla-border text-[11px] font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-          </svg>
-          戻る
-        </button>
-        <h3 class="text-sm font-black text-white truncate" id="seasonModalTitle">新規シーズンを追加</h3>
-        <button type="button" id="btnCloseSeasonModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white" id="seasonModalTitle">新規シーズンを追加</h3>
+        <button type="button" id="btnCloseSeasonModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
       </div>
       <form id="seasonForm" class="space-y-4">
         <div class="grid grid-cols-2 gap-2.5">
@@ -723,17 +595,12 @@
   <!-- 設定・データ管理モーダル -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
     <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between gap-2">
-        <button type="button" id="btnBackSettings" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
-          </svg>
-          戻る
-        </button>
-        <h3 class="text-sm font-black text-white truncate">設定・データ管理</h3>
-        <button type="button" id="btnCloseSettings" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">設定・データ管理</h3>
+        <button type="button" id="btnCloseSettings" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
       </div>
 
+      <!-- シーズン管理 -->
       <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
         <div class="text-xs font-bold text-slate-400">現在のシーズン管理</div>
         <div class="text-sm font-black text-white" id="settingsCurrentSeasonName">---</div>
@@ -764,6 +631,7 @@
           <input type="file" id="inputImportFile" accept=".json,application/json,text/plain" class="hidden">
         </label>
 
+        <!-- JSONテキスト貼り付け復元（Android Chromeフォールバック） -->
         <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
           <label for="pasteJsonTextarea" class="block text-xs font-bold text-slate-300">JSONテキストを貼り付けて復元</label>
           <textarea id="pasteJsonTextarea" rows="3" placeholder='{"version": 2, ...} または {"area": [...]} を貼り付け'
@@ -774,6 +642,7 @@
           <p id="importErrorDetail" class="hidden text-[11px] font-bold text-rose-400 break-words"></p>
         </div>
 
+        <!-- 初期化 -->
         <div class="pt-3 border-t border-spla-border space-y-2">
           <button type="button" id="btnSettingsResetAll" class="w-full py-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-xs font-black text-white active:scale-98">
             全データを初期化（リセット）
@@ -804,6 +673,9 @@
     (() => {
       'use strict';
 
+      // ==========================================
+      // 定数・状態
+      // ==========================================
       const STORAGE_KEY_V2 = 'spla3_xp_tracker_v2';
       const LEGACY_DATA_KEY_V1 = 'spla3_xp_tracker_v1';
       const LEGACY_DRAFTS_KEY_V1 = 'spla3_xp_drafts_v1';
@@ -815,87 +687,26 @@
         clam:      { name: 'ガチアサリ',     color: '#f43f5e', rgba: 'rgba(244, 63, 94, 0.16)' }
       };
 
-      const STAGES = [
-        'ユノハナ大渓谷', 'ゴンズイ地区', 'ヤガラ市場', 'マテガイ放水路',
-        'ナメロウ金属', 'マサバ海峡大橋', 'キンメダイ美術館', 'マヒマヒリゾート＆スパ',
-        '海女美術大学', 'チョウザメ造船', 'ザトウマーケット', 'スメーシーワールド',
-        'クサヤ温泉', 'ヒラメが丘団地', 'ナンプラー遺跡', 'マンタマリア号',
-        'タラポートショッピングパーク', 'コンブトラック', 'タカアシ経済特区', 'オヒョウ海運',
-        'バイガイ亭', 'ネギトロ炭鉱', 'カジキ空港', 'リュウグウターミナル'
-      ];
-
       const RULE_KEYS = ['area', 'tower', 'rainmaker', 'clam'];
 
       let appState = createDefaultState();
       let currentRule = 'area';
       let currentRange = 'all';
-      let stageStatsSort = 'rate';
-      let stageStatsOpen = false;
       let chartInstance = null;
       let confirmCallback = null;
 
+      // モーダル操作状態
       let editingRecordId = null;
       let basePrevXp = null;
       let currentMatches = [null, null, null, null, null];
-      let currentMatchStages = [0, 0, 0, 0, 0];
       let currentDiffSign = 1;
       let seasonModalMode = 'create';
-      let peakModalMode = 'season';
+      let peakModalMode = 'season'; // 'season' | 'allTime'
       let toastTimer = null;
 
-      // スマホの戻るボタン（ブラウザバック）でモーダルだけ閉じる管理
-      function pushModalHistory(tag) {
-        try {
-          if (history.state?.modal !== tag) {
-            history.pushState({ modal: tag }, '');
-          }
-        } catch (_) {}
-      }
-
-      function closeAnyOpenModalFromPopstate() {
-        const confirmEl = document.getElementById('confirmDialog');
-        if (!confirmEl.classList.contains('hidden')) {
-          closeConfirm();
-          return;
-        }
-        const peakEl = document.getElementById('peakModal');
-        if (!peakEl.classList.contains('hidden')) {
-          peakEl.classList.add('hidden');
-          return;
-        }
-        const seasonEl = document.getElementById('seasonModal');
-        if (!seasonEl.classList.contains('hidden')) {
-          seasonEl.classList.add('hidden');
-          return;
-        }
-        const addEl = document.getElementById('addModal');
-        if (!addEl.classList.contains('hidden')) {
-          addEl.classList.add('hidden');
-          editingRecordId = null;
-          return;
-        }
-        const settingsEl = document.getElementById('settingsModal');
-        if (!settingsEl.classList.contains('hidden')) {
-          settingsEl.classList.add('hidden');
-        }
-      }
-
-      window.addEventListener('popstate', () => {
-        closeAnyOpenModalFromPopstate();
-      });
-
-      function populateStageSelects() {
-        document.querySelectorAll('.stage-select').forEach(sel => {
-          sel.innerHTML = '<option value="">未設定</option>';
-          STAGES.forEach(name => {
-            const opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            sel.appendChild(opt);
-          });
-        });
-      }
-
+      // ==========================================
+      // 初期化・ストレージ管理
+      // ==========================================
       function createEmptyRuleObj(val) {
         return { area: val, tower: val, rainmaker: val, clam: val };
       }
@@ -957,9 +768,6 @@
         const matches = Array.isArray(raw.matches)
           ? raw.matches.filter(m => m === 'W' || m === 'L').slice(0, 5)
           : [];
-        const matchStages = Array.isArray(raw.matchStages)
-          ? raw.matchStages.slice(0, 5).map(s => (s === 1 || s === 2 ? s : 0))
-          : [];
         return {
           id: raw.id ? String(raw.id) : generateId('rec'),
           date: normalizeDateStr(raw.date) || getTodayDateStr(),
@@ -967,9 +775,6 @@
           diff: toNumOrNull(raw.diff),
           isPlacement: Boolean(raw.isPlacement),
           matches,
-          matchStages,
-          stage1: raw.stage1 ? String(raw.stage1) : '',
-          stage2: raw.stage2 ? String(raw.stage2) : '',
           weapon: raw.weapon ? String(raw.weapon) : '',
           memo
         };
@@ -1029,6 +834,7 @@
               return;
             }
           }
+          // 旧v1からの自動移行
           const rawV1 = localStorage.getItem(LEGACY_DATA_KEY_V1);
           const rawDraftsV1 = localStorage.getItem(LEGACY_DRAFTS_KEY_V1);
           if (rawV1 || rawDraftsV1) {
@@ -1109,6 +915,9 @@
         return max;
       }
 
+      // ==========================================
+      // Chart.js 水平破線プラグイン
+      // ==========================================
       function drawHorizontalLine(chart, value, color, labelText, alignLeft) {
         if (typeof value !== 'number' || !Number.isFinite(value)) return;
         const { ctx, chartArea, scales } = chart;
@@ -1162,6 +971,9 @@
         }
       };
 
+      // ==========================================
+      // 描画関数
+      // ==========================================
       function renderAll() {
         renderSeasonSelect();
         renderRuleTabs();
@@ -1173,7 +985,6 @@
         renderSummary(records);
         renderDraftIndicators();
         renderChart(records);
-        renderStageStats(records);
         renderHistory(records);
       }
 
@@ -1198,9 +1009,9 @@
         document.querySelectorAll('.rule-tab').forEach(btn => {
           const key = btn.dataset.rule;
           if (key === currentRule) {
-            btn.className = 'rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-black transition bg-slate-800 text-white ring-1 ring-spla-lime/50';
+            btn.className = 'rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-black transition bg-slate-800 text-white ring-1 ring-spla-lime/50';
           } else {
-            btn.className = 'rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition text-slate-400 hover:text-slate-200';
+            btn.className = 'rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition text-slate-400 hover:text-slate-200';
           }
         });
       }
@@ -1282,69 +1093,6 @@
         }
       }
 
-      function renderStageStats(records) {
-        const statsMap = {};
-        records.forEach(rec => {
-          const matches = Array.isArray(rec.matches) ? rec.matches : [];
-          const mStages = Array.isArray(rec.matchStages) ? rec.matchStages : [];
-          matches.forEach((res, i) => {
-            if (res !== 'W' && res !== 'L') return;
-            const slot = mStages[i];
-            let stageName = '未設定';
-            if (slot === 1 && rec.stage1) stageName = rec.stage1;
-            else if (slot === 2 && rec.stage2) stageName = rec.stage2;
-            if (!statsMap[stageName]) statsMap[stageName] = { name: stageName, wins: 0, losses: 0 };
-            if (res === 'W') statsMap[stageName].wins++;
-            else statsMap[stageName].losses++;
-          });
-        });
-
-        const entries = Object.values(statsMap).map(item => {
-          const total = item.wins + item.losses;
-          return { ...item, total, rate: total > 0 ? (item.wins / total) * 100 : 0 };
-        });
-
-        if (stageStatsSort === 'count') {
-          entries.sort((a, b) => b.total - a.total || b.rate - a.rate);
-        } else {
-          entries.sort((a, b) => b.rate - a.rate || b.total - a.total);
-        }
-
-        const namedCount = entries.filter(e => e.name !== '未設定').length;
-        document.getElementById('stageStatsCountLabel').textContent = `(${namedCount}ステージ)`;
-
-        document.querySelectorAll('.stage-sort-btn').forEach(btn => {
-          btn.className = btn.dataset.sort === stageStatsSort
-            ? 'stage-sort-btn px-2 py-0.5 rounded-md transition bg-spla-cyan text-slate-950 font-black'
-            : 'stage-sort-btn px-2 py-0.5 rounded-md transition text-slate-400 hover:text-white';
-        });
-
-        const listEl = document.getElementById('stageStatsList');
-        if (entries.length === 0) {
-          listEl.innerHTML = '<p class="text-[11px] text-slate-500 text-center py-3">勝敗データのある記録がありません</p>';
-          return;
-        }
-
-        listEl.innerHTML = entries.map(item => {
-          const barColor = item.name === '未設定' ? 'bg-slate-500' : (item.rate >= 50 ? 'bg-spla-lime' : 'bg-spla-pink');
-          const textColor = item.name === '未設定' ? 'text-slate-400' : (item.rate >= 50 ? 'text-spla-lime' : 'text-spla-pink');
-          return `
-            <div class="bg-[#0f172a] border border-spla-border/70 rounded-xl px-3 py-2 space-y-1">
-              <div class="flex items-center justify-between gap-2 text-xs">
-                <span class="font-bold ${item.name === '未設定' ? 'text-slate-400' : 'text-white'} truncate">${escapeHtml(item.name)}</span>
-                <div class="flex items-center gap-2 shrink-0 tabular-nums">
-                  <span class="text-[10px] text-slate-400">${item.wins}勝${item.losses}敗</span>
-                  <span class="font-black ${textColor}">${item.rate.toFixed(1)}%</span>
-                </div>
-              </div>
-              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${item.rate.toFixed(1)}%"></div>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-
       function renderDraftIndicators() {
         const season = getCurrentSeason();
         RULE_KEYS.forEach(k => {
@@ -1363,6 +1111,7 @@
         const wins = arr.filter(m => m === 'W').length;
         const losses = arr.filter(m => m === 'L').length;
         const weapon = draft.weaponSelect === '__other__' ? (draft.weaponCustom || '未入力') : (draft.weaponSelect || '未入力');
+        document.getElementById('draftStatusLabel').textContent = draft.carryOver ? '次回に持ち越し中' : '自動保存あり';
         document.getElementById('draftDateLabel').textContent = formatFullDate(draft.date);
         document.getElementById('draftMatchesLabel').textContent = `${marks} / ${wins}勝${losses}敗`;
         document.getElementById('draftWeaponLabel').textContent = `ブキ: ${weapon}${draft.memo ? ` ・ ${draft.memo}` : ''}`;
@@ -1497,10 +1246,6 @@
             ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${meta.wins >= meta.losses ? 'bg-spla-lime/15 border-spla-lime/40 text-spla-lime' : 'bg-spla-pink/15 border-spla-pink/40 text-spla-pink'}">${meta.marks} ${meta.label}</span>`
             : '';
 
-          const stageBadges = [];
-          if (rec.stage1) stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-spla-cyan/15 border border-spla-cyan/30 text-spla-cyan text-[10px] font-bold">①${escapeHtml(rec.stage1)}</span>`);
-          if (rec.stage2) stageBadges.push(`<span class="px-1.5 py-0.5 rounded bg-spla-amber/15 border border-spla-amber/30 text-spla-amber text-[10px] font-bold">②${escapeHtml(rec.stage2)}</span>`);
-
           const card = document.createElement('div');
           card.className = 'bg-spla-card border border-spla-border rounded-2xl p-3.5 flex items-start justify-between gap-2';
           card.innerHTML = `
@@ -1510,10 +1255,9 @@
                 ${diffHtml}
                 ${matchBadge}
               </div>
-              <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-400">
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
                 <span>${formatFullDate(rec.date)}</span>
                 ${rec.weapon ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 font-bold">${escapeHtml(rec.weapon)}</span>` : ''}
-                ${stageBadges.join('')}
               </div>
               ${rec.memo ? `<p class="text-xs text-slate-300 break-words">${escapeHtml(rec.memo)}</p>` : ''}
             </div>
@@ -1529,45 +1273,27 @@
         }
       }
 
+      // ==========================================
+      // 記録モーダル操作（新規・編集・自動保存・次回持ち越し）
+      // ==========================================
       function renderMatchButtons() {
         const container = document.getElementById('matchButtonsContainer');
         container.innerHTML = '';
         currentMatches.forEach((state, idx) => {
-          const wrap = document.createElement('div');
-          wrap.className = 'flex flex-col gap-1';
-
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.matchIdx = String(idx);
           if (state === 'W') {
-            btn.className = 'h-11 rounded-xl border border-spla-lime bg-spla-lime/20 text-spla-lime font-black text-base active:scale-95 transition';
+            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-lime bg-spla-lime/20 text-spla-lime font-black text-base active:scale-95 transition';
             btn.textContent = '○';
           } else if (state === 'L') {
-            btn.className = 'h-11 rounded-xl border border-spla-pink bg-spla-pink/20 text-spla-pink font-black text-base active:scale-95 transition';
+            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-pink bg-spla-pink/20 text-spla-pink font-black text-base active:scale-95 transition';
             btn.textContent = '×';
           } else {
-            btn.className = 'h-11 rounded-xl border border-spla-border bg-slate-800/70 text-slate-400 font-bold text-sm active:scale-95 transition';
+            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-border bg-slate-800/70 text-slate-400 font-bold text-sm active:scale-95 transition';
             btn.textContent = '－';
           }
-
-          const sVal = currentMatchStages[idx] || 0;
-          const sBtn = document.createElement('button');
-          sBtn.type = 'button';
-          sBtn.dataset.stageIdx = String(idx);
-          if (sVal === 1) {
-            sBtn.className = 'h-7 rounded-lg border border-spla-cyan/60 bg-spla-cyan/20 text-spla-cyan font-black text-[10px] active:scale-95 transition';
-            sBtn.textContent = 'ステ①';
-          } else if (sVal === 2) {
-            sBtn.className = 'h-7 rounded-lg border border-spla-amber/60 bg-spla-amber/20 text-spla-amber font-black text-[10px] active:scale-95 transition';
-            sBtn.textContent = 'ステ②';
-          } else {
-            sBtn.className = 'h-7 rounded-lg border border-spla-border bg-slate-900 text-slate-500 font-bold text-[10px] active:scale-95 transition';
-            sBtn.textContent = '未';
-          }
-
-          wrap.appendChild(btn);
-          wrap.appendChild(sBtn);
-          container.appendChild(wrap);
+          container.appendChild(btn);
         });
 
         const wins = currentMatches.filter(m => m === 'W').length;
@@ -1666,6 +1392,41 @@
         }
       }
 
+      function autoSaveDraft(isCarryOver = false) {
+        // 既存記録の編集モード中や、モーダルが閉じているときは自動保存しない
+        if (editingRecordId !== null) return;
+        if (document.getElementById('addModal').classList.contains('hidden')) return;
+
+        const season = getCurrentSeason();
+        const wSel = document.getElementById('inputWeaponSelect').value;
+        const wCustom = wSel === '__other__' ? document.getElementById('inputWeaponCustom').value.trim() : '';
+        const diffAbs = document.getElementById('inputDiffAbs').value;
+        const xp = document.getElementById('inputXp').value;
+        const memo = document.getElementById('inputMemo').value;
+        const hasMatches = currentMatches.some(m => m === 'W' || m === 'L');
+        const prevDraft = season.drafts[currentRule];
+
+        // まだ何も入力されていない新規作成時は持ち越しボタン以外で空の下書きを作らない
+        if (!isCarryOver && !hasMatches && !diffAbs && !xp && !memo.trim() && !wCustom) {
+          return;
+        }
+
+        season.drafts[currentRule] = {
+          date: document.getElementById('inputDate').value || getTodayDateStr(),
+          isPlacement: document.getElementById('inputIsPlacement').checked,
+          matches: [...currentMatches],
+          diffSign: currentDiffSign,
+          diffAbs,
+          xp,
+          weaponSelect: wSel,
+          weaponCustom: wCustom,
+          memo: memo.trim(),
+          carryOver: Boolean(isCarryOver || prevDraft?.carryOver)
+        };
+        saveToStorage();
+        renderDraftIndicators();
+      }
+
       function openAddModal() {
         editingRecordId = null;
         const season = getCurrentSeason();
@@ -1676,15 +1437,15 @@
         document.getElementById('btnSubmitRecord').textContent = '保存する';
         document.getElementById('btnSaveDraft').classList.remove('hidden');
         document.getElementById('editDeleteSection').classList.add('hidden');
+        document.getElementById('autoSaveBadge').classList.remove('hidden');
 
         const draft = season.drafts[currentRule];
         if (draft) {
-          document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} の記録を再開`;
+          document.getElementById('modalTitleText').textContent = draft.carryOver
+            ? `${RULES[currentRule].name}（次回持ち越し）`
+            : `${RULES[currentRule].name} の記録を再開`;
           document.getElementById('inputDate').value = normalizeDateStr(draft.date) || getTodayDateStr();
           currentMatches = [0, 1, 2, 3, 4].map(i => (draft.matches?.[i] === 'W' || draft.matches?.[i] === 'L' ? draft.matches[i] : null));
-          currentMatchStages = [0, 1, 2, 3, 4].map(i => (draft.matchStages?.[i] === 1 || draft.matchStages?.[i] === 2 ? draft.matchStages[i] : 0));
-          document.getElementById('inputStage1').value = draft.stage1 || '';
-          document.getElementById('inputStage2').value = draft.stage2 || '';
           document.getElementById('inputIsPlacement').checked = Boolean(draft.isPlacement);
           setDiffSign(draft.diffSign === -1 ? -1 : 1);
           document.getElementById('inputDiffAbs').value = draft.diffAbs || '';
@@ -1695,9 +1456,6 @@
           document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} のXPを記録`;
           document.getElementById('inputDate').value = getTodayDateStr();
           currentMatches = [null, null, null, null, null];
-          currentMatchStages = [0, 0, 0, 0, 0];
-          document.getElementById('inputStage1').value = last?.stage1 || '';
-          document.getElementById('inputStage2').value = last?.stage2 || '';
           document.getElementById('inputIsPlacement').checked = records.length === 0;
           setDiffSign(1);
           document.getElementById('inputDiffAbs').value = '';
@@ -1708,7 +1466,6 @@
         renderMatchButtons();
         updatePlacementUI();
         document.getElementById('addModal').classList.remove('hidden');
-        pushModalHistory('add');
       }
 
       function openEditModal(id) {
@@ -1723,11 +1480,9 @@
         document.getElementById('btnSubmitRecord').textContent = '更新する';
         document.getElementById('btnSaveDraft').classList.add('hidden');
         document.getElementById('editDeleteSection').classList.remove('hidden');
+        document.getElementById('autoSaveBadge').classList.add('hidden');
         document.getElementById('inputDate').value = normalizeDateStr(target.date) || getTodayDateStr();
         currentMatches = [0, 1, 2, 3, 4].map(i => (target.matches?.[i] === 'W' || target.matches?.[i] === 'L' ? target.matches[i] : null));
-        currentMatchStages = [0, 1, 2, 3, 4].map(i => (target.matchStages?.[i] === 1 || target.matchStages?.[i] === 2 ? target.matchStages[i] : 0));
-        document.getElementById('inputStage1').value = target.stage1 || '';
-        document.getElementById('inputStage2').value = target.stage2 || '';
         document.getElementById('inputIsPlacement').checked = Boolean(target.isPlacement);
         document.getElementById('inputXp').value = target.xp.toFixed(1);
         if (!target.isPlacement && basePrevXp !== null) {
@@ -1743,7 +1498,6 @@
         renderMatchButtons();
         updatePlacementUI();
         document.getElementById('addModal').classList.remove('hidden');
-        pushModalHistory('edit');
       }
 
       function closeAddModal() {
@@ -1751,27 +1505,10 @@
         editingRecordId = null;
       }
 
-      function saveDraft() {
-        const season = getCurrentSeason();
-        const wSel = document.getElementById('inputWeaponSelect').value;
-        season.drafts[currentRule] = {
-          date: document.getElementById('inputDate').value || getTodayDateStr(),
-          isPlacement: document.getElementById('inputIsPlacement').checked,
-          matches: [...currentMatches],
-          matchStages: [...currentMatchStages],
-          stage1: document.getElementById('inputStage1').value || '',
-          stage2: document.getElementById('inputStage2').value || '',
-          diffSign: currentDiffSign,
-          diffAbs: document.getElementById('inputDiffAbs').value,
-          xp: document.getElementById('inputXp').value,
-          weaponSelect: wSel,
-          weaponCustom: wSel === '__other__' ? document.getElementById('inputWeaponCustom').value.trim() : '',
-          memo: document.getElementById('inputMemo').value.trim()
-        };
-        saveToStorage();
+      function carryOverDraft() {
+        autoSaveDraft(true);
         closeAddModal();
-        renderDraftIndicators();
-        showToast('途中保存しました');
+        showToast('次回に持ち越しました');
       }
 
       function handleSaveRecord(e) {
@@ -1787,19 +1524,9 @@
         const weapon = wSel === '__other__' ? document.getElementById('inputWeaponCustom').value.trim() : wSel;
         const dateVal = normalizeDateStr(document.getElementById('inputDate').value) || getTodayDateStr();
         const memo = document.getElementById('inputMemo').value.trim();
-        const stage1 = document.getElementById('inputStage1').value || '';
-        const stage2 = document.getElementById('inputStage2').value || '';
-
-        const played = [];
-        const playedStages = [];
-        currentMatches.forEach((m, i) => {
-          if (m === 'W' || m === 'L') {
-            played.push(m);
-            playedStages.push(currentMatchStages[i] || 0);
-          }
-        });
-
+        const played = currentMatches.filter(m => m === 'W' || m === 'L');
         const diffAbsRaw = parseFloat(document.getElementById('inputDiffAbs').value);
+
         let diffVal = null;
         if (!isPlace) {
           if (basePrevXp !== null) diffVal = Math.round((xpVal - basePrevXp) * 10) / 10;
@@ -1818,19 +1545,7 @@
           if (prevAllTime !== null) updatedMsgs.push('歴代最高XP更新');
         }
 
-        const payload = {
-          date: dateVal,
-          xp: xpVal,
-          diff: diffVal,
-          isPlacement: isPlace,
-          matches: played,
-          matchStages: playedStages,
-          stage1,
-          stage2,
-          weapon,
-          memo
-        };
-
+        const payload = { date: dateVal, xp: xpVal, diff: diffVal, isPlacement: isPlace, matches: played, weapon, memo };
         if (editingRecordId) {
           const idx = season.data[currentRule].findIndex(r => r.id === editingRecordId);
           if (idx !== -1) {
@@ -1847,6 +1562,9 @@
         showToast(updatedMsgs.length > 0 ? `${updatedMsgs.join('＆')}！` : (editingRecordId ? '記録を更新しました' : 'XPを記録しました'));
       }
 
+      // ==========================================
+      // 最高XP編集モーダル
+      // ==========================================
       function openPeakModal(mode) {
         peakModalMode = mode;
         const isSeason = mode === 'season';
@@ -1857,13 +1575,15 @@
         const currentVal = isSeason ? getSeasonPeakValue(currentRule) : toNumOrNull(appState.allTimeBest?.[currentRule]);
         document.getElementById('inputPeakValue').value = currentVal !== null ? currentVal.toFixed(1) : '';
         document.getElementById('peakModal').classList.remove('hidden');
-        pushModalHistory('peak');
       }
 
       function closePeakModal() {
         document.getElementById('peakModal').classList.add('hidden');
       }
 
+      // ==========================================
+      // シーズン作成・編集モーダル
+      // ==========================================
       function parseSeasonName(name) {
         const m = String(name || '').match(/^(\d{4})(春|夏|秋|冬)$/);
         if (m) return { year: m[1], term: m[2] };
@@ -1899,18 +1619,19 @@
         }
         updateSeasonPreview();
         document.getElementById('seasonModal').classList.remove('hidden');
-        pushModalHistory('season');
       }
 
       function closeSeasonModal() {
         document.getElementById('seasonModal').classList.add('hidden');
       }
 
+      // ==========================================
+      // 設定・バックアップ・復元
+      // ==========================================
       function openSettingsModal() {
         document.getElementById('settingsCurrentSeasonName').textContent = getCurrentSeason().name;
         document.getElementById('importErrorDetail').classList.add('hidden');
         document.getElementById('settingsModal').classList.remove('hidden');
-        pushModalHistory('settings');
       }
 
       function closeSettingsModal() {
@@ -1979,6 +1700,9 @@
         });
       }
 
+      // ==========================================
+      // 確認ダイアログ・トースト・日付整形
+      // ==========================================
       function openConfirm(title, msg, onOk) {
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = msg;
@@ -2017,11 +1741,14 @@
         return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
 
+      // ==========================================
+      // イベントリスナー登録（DOMContentLoaded）
+      // ==========================================
       document.addEventListener('DOMContentLoaded', () => {
-        populateStageSelects();
         loadFromStorage();
         renderAll();
 
+        // ヘッダー・シーズン操作
         document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
         document.getElementById('seasonSelect').addEventListener('change', (e) => {
           appState.activeSeasonId = e.target.value;
@@ -2031,7 +1758,7 @@
         document.getElementById('btnNewSeason').addEventListener('click', () => openSeasonModal('create'));
         document.getElementById('btnEditSeason').addEventListener('click', () => openSeasonModal('edit'));
 
-        document.getElementById('btnBackSeasonModal').addEventListener('click', closeSeasonModal);
+        // シーズンモーダル
         document.getElementById('btnCloseSeasonModal').addEventListener('click', closeSeasonModal);
         document.getElementById('btnCancelSeasonModal').addEventListener('click', closeSeasonModal);
         document.getElementById('seasonYearInput').addEventListener('input', updateSeasonPreview);
@@ -2057,9 +1784,9 @@
           renderAll();
         });
 
+        // 最高XPカード・モーダル
         document.getElementById('btnEditSeasonPeak').addEventListener('click', () => openPeakModal('season'));
         document.getElementById('btnEditAllTimeBest').addEventListener('click', () => openPeakModal('allTime'));
-        document.getElementById('btnBackPeakModal').addEventListener('click', closePeakModal);
         document.getElementById('btnClosePeakModal').addEventListener('click', closePeakModal);
         document.getElementById('peakForm').addEventListener('submit', (e) => {
           e.preventDefault();
@@ -2086,28 +1813,18 @@
           renderChart(getSortedRecords(currentRule));
         });
 
-        document.getElementById('btnToggleStageStats').addEventListener('click', () => {
-          stageStatsOpen = !stageStatsOpen;
-          document.getElementById('stageStatsBody').classList.toggle('hidden', !stageStatsOpen);
-          document.getElementById('stageStatsChevron').style.transform = stageStatsOpen ? 'rotate(180deg)' : '';
-        });
-        document.querySelectorAll('.stage-sort-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            stageStatsSort = btn.dataset.sort;
-            renderStageStats(getSortedRecords(currentRule));
-          });
-        });
-
+        // 下書き・持ち越しバナー
         document.getElementById('btnResumeDraft').addEventListener('click', openAddModal);
         document.getElementById('btnDiscardDraft').addEventListener('click', () => {
-          openConfirm('途中保存を破棄', `${RULES[currentRule].name}の途中保存を破棄しますか？`, () => {
+          openConfirm('保存中の内容を破棄', `${RULES[currentRule].name}の自動保存・持ち越し内容を破棄しますか？`, () => {
             getCurrentSeason().drafts[currentRule] = null;
             saveToStorage();
             renderDraftIndicators();
-            showToast('途中保存を破棄しました');
+            showToast('破棄しました');
           });
         });
 
+        // グラフ操作・外側タップでツールチップ即消去
         document.getElementById('btnToggleTooltip').addEventListener('click', () => {
           appState.showChartTooltip = !appState.showChartTooltip;
           saveToStorage();
@@ -2130,12 +1847,14 @@
           }
         });
 
+        // 履歴カード編集
         document.getElementById('historyList').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-action="edit"]');
           if (!btn) return;
           openEditModal(btn.dataset.id);
         });
 
+        // 編集モーダル内の削除ボタン
         document.getElementById('btnDeleteRecordInModal').addEventListener('click', () => {
           if (!editingRecordId) return;
           const targetId = editingRecordId;
@@ -2151,6 +1870,7 @@
           });
         });
 
+        // 下部ルールタブ
         document.querySelectorAll('.rule-tab').forEach(btn => {
           btn.addEventListener('click', () => {
             currentRule = btn.dataset.rule;
@@ -2158,40 +1878,49 @@
           });
         });
 
+        // 記録追加・編集モーダル（各操作で自動保存を発火）
         document.getElementById('btnOpenAddModal').addEventListener('click', openAddModal);
-        document.getElementById('btnBackAddModal').addEventListener('click', closeAddModal);
-        document.getElementById('btnCloseAddModal').addEventListener('click', closeAddModal);
-        document.getElementById('inputIsPlacement').addEventListener('change', updatePlacementUI);
+        document.getElementById('btnCloseAddModal').addEventListener('click', () => {
+          autoSaveDraft(false);
+          closeAddModal();
+        });
+        document.getElementById('inputIsPlacement').addEventListener('change', () => {
+          updatePlacementUI();
+          autoSaveDraft(false);
+        });
         document.getElementById('diffSignBtn').addEventListener('click', () => {
           setDiffSign(currentDiffSign * -1);
           recalcFromDiff();
+          autoSaveDraft(false);
         });
-        document.getElementById('inputDiffAbs').addEventListener('input', recalcFromDiff);
-        document.getElementById('inputXp').addEventListener('input', recalcFromEndXp);
+        document.getElementById('inputDiffAbs').addEventListener('input', () => {
+          recalcFromDiff();
+          autoSaveDraft(false);
+        });
+        document.getElementById('inputXp').addEventListener('input', () => {
+          recalcFromEndXp();
+          autoSaveDraft(false);
+        });
+        document.getElementById('inputDate').addEventListener('change', () => autoSaveDraft(false));
         document.getElementById('inputWeaponSelect').addEventListener('change', (e) => {
           document.getElementById('inputWeaponCustom').classList.toggle('hidden', e.target.value !== '__other__');
+          autoSaveDraft(false);
         });
+        document.getElementById('inputWeaponCustom').addEventListener('input', () => autoSaveDraft(false));
+        document.getElementById('inputMemo').addEventListener('input', () => autoSaveDraft(false));
         document.getElementById('matchButtonsContainer').addEventListener('click', (e) => {
-          const mBtn = e.target.closest('button[data-match-idx]');
-          if (mBtn) {
-            const idx = parseInt(mBtn.dataset.matchIdx, 10);
-            const cur = currentMatches[idx];
-            currentMatches[idx] = cur === null ? 'W' : cur === 'W' ? 'L' : null;
-            renderMatchButtons();
-            return;
-          }
-          const sBtn = e.target.closest('button[data-stage-idx]');
-          if (sBtn) {
-            const idx = parseInt(sBtn.dataset.stageIdx, 10);
-            const cur = currentMatchStages[idx] || 0;
-            currentMatchStages[idx] = cur === 0 ? 1 : cur === 1 ? 2 : 0;
-            renderMatchButtons();
-          }
+          const btn = e.target.closest('button[data-match-idx]');
+          if (!btn) return;
+          const idx = parseInt(btn.dataset.matchIdx, 10);
+          const cur = currentMatches[idx];
+          currentMatches[idx] = cur === null ? 'W' : cur === 'W' ? 'L' : null;
+          renderMatchButtons();
+          autoSaveDraft(false);
         });
-        document.getElementById('btnSaveDraft').addEventListener('click', saveDraft);
+        document.getElementById('btnSaveDraft').addEventListener('click', carryOverDraft);
         document.getElementById('xpForm').addEventListener('submit', handleSaveRecord);
 
-        document.getElementById('btnBackSettings').addEventListener('click', closeSettingsModal);
+        // 設定モーダル
         document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
         document.getElementById('btnSettingsEditSeason').addEventListener('click', () => {
           closeSettingsModal();
@@ -2253,6 +1982,7 @@
         });
         document.getElementById('btnSettingsResetAll').addEventListener('click', requestResetAll);
 
+        // 確認ダイアログ
         document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
         document.getElementById('btnConfirmOk').addEventListener('click', () => {
           if (confirmCallback) confirmCallback();

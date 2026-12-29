@@ -327,32 +327,20 @@
               <stop offset="100%" stop-color="#fef9c3"/>
             </linearGradient>
           </defs>
-          <!-- 反り返った尾ビレ -->
           <path d="M17 12.5 C17.5 8.5 15 6.8 12.8 7.5 C13.5 4.2 19 3 23 5.2 C24.2 5.9 23.8 7.8 21.8 8.8 C22.5 10.5 22 12.8 20.5 15 Z" fill="url(#hokoBodyGrad)"/>
-          <!-- 尾のハイライト -->
           <path d="M15.2 5.8 C17 4.4 19.8 4.2 21.2 5.2" stroke="#fef9c3" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.7"/>
-          <!-- 丸っこい胴体（下顎は前に出ず、後ろ側へ丸く収まる） -->
           <path d="M6.8 17 C6.5 13 9.5 11 13.5 11.2 C17.5 11.4 21.5 13.5 21.8 18.8 C22 24.2 17 27.5 11.5 27 C9.2 26.8 7.8 25.5 7.4 23.5 C6.5 22 6.8 19 6.8 17 Z" fill="url(#hokoBodyGrad)"/>
-          <!-- 額のツノ -->
           <polygon points="8.5,14 12.2,9.8 12.6,14.2" fill="#fde047"/>
-          <!-- 口の中（縦に大きく開く・奥側） -->
           <path d="M6.2 18.2 C8.5 17.5 12 17.5 13.2 19.2 C14.2 20.8 13.8 24.8 11.2 26 C9 26.5 7 25.2 6.5 23.2 C6 21.5 5.8 19.8 6.2 18.2 Z" fill="url(#hokoMouthGrad)"/>
-          <!-- 上唇の太めな丸みのある縁（下顎は描かない） -->
           <path d="M4.8 17.6 C4.8 16.2 6.2 15.8 8 16 C10.5 16.2 12.8 16.8 13.8 18.8 C14.2 19.8 14.2 21.5 13.6 22.8" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-          <!-- 下から上唇から生える牙2本 -->
           <polygon points="7,17.8 7.8,21.4 8.7,18" fill="#fef08a"/>
           <polygon points="10.8,18.2 11.6,21.2 12.4,18.6" fill="#fef08a"/>
-          <!-- 奥の下側に小さな丸み2つ -->
           <circle cx="9.2" cy="24.2" r="0.9" fill="#fde047" fill-opacity="0.85"/>
           <circle cx="11.2" cy="24.2" r="0.9" fill="#fde047" fill-opacity="0.85"/>
-          <!-- 鼻・目のあたり（丸いツヤ） -->
           <circle cx="9.8" cy="14.6" r="2.2" fill="#fef9c3" fill-opacity="0.85"/>
           <circle cx="9.8" cy="14.6" r="0.95" fill="#ca8a04"/>
-          <!-- 額のハイライト -->
           <circle cx="6.8" cy="14.2" r="1.4" fill="#fef9c3" fill-opacity="0.75"/>
-          <!-- 胴体ハイライト -->
           <ellipse cx="14.8" cy="14.5" rx="2" ry="1.2" fill="#fef9c3" fill-opacity="0.65" transform="rotate(-18 14.8 14.5)"/>
-          <!-- 扇状の胸ビレ -->
           <path d="M18.2 18.8 L26 14 C27.2 15.6 27.6 17.6 27.2 19.2 L19.2 22 Z" fill="url(#hokoFinGrad)"/>
           <path d="M19.5 19.6 L26 16.4 M19.8 20.6 L26.6 18" stroke="#fef9c3" stroke-width="0.9" stroke-opacity="0.8"/>
         </svg>
@@ -386,12 +374,18 @@
   <!-- 記録追加・編集モーダル -->
   <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
     <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-spla-lime" id="modalAccentDot"></span>
-          <span id="modalTitleText">ガチエリア のXPを記録</span>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btnBackAddModal" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          戻る
+        </button>
+        <h3 class="text-sm font-black text-white flex items-center gap-1.5 truncate">
+          <span class="w-2.5 h-2.5 rounded-full bg-spla-lime shrink-0" id="modalAccentDot"></span>
+          <span id="modalTitleText" class="truncate">ガチエリア のXPを記録</span>
         </h3>
-        <button type="button" id="btnCloseAddModal" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="閉じる">✕</button>
+        <button type="button" id="btnCloseAddModal" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
       </div>
 
       <form id="xpForm" class="space-y-3.5">
@@ -658,9 +652,15 @@
   <!-- 最高XP 編集モーダル -->
   <div id="peakModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-xs bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white" id="peakModalTitle">最高XPを編集</h3>
-        <button type="button" id="btnClosePeakModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btnBackPeakModal" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-xl bg-slate-800 border border-spla-border text-[11px] font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          戻る
+        </button>
+        <h3 class="text-sm font-black text-white truncate" id="peakModalTitle">最高XPを編集</h3>
+        <button type="button" id="btnClosePeakModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
       </div>
       <p class="text-[11px] text-slate-400 leading-relaxed" id="peakModalDesc"></p>
       <form id="peakForm" class="space-y-3">
@@ -679,9 +679,15 @@
   <!-- シーズン追加・編集モーダル -->
   <div id="seasonModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white" id="seasonModalTitle">新規シーズンを追加</h3>
-        <button type="button" id="btnCloseSeasonModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btnBackSeasonModal" class="inline-flex items-center gap-0.5 px-2 py-1 rounded-xl bg-slate-800 border border-spla-border text-[11px] font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          戻る
+        </button>
+        <h3 class="text-sm font-black text-white truncate" id="seasonModalTitle">新規シーズンを追加</h3>
+        <button type="button" id="btnCloseSeasonModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
       </div>
       <form id="seasonForm" class="space-y-4">
         <div class="grid grid-cols-2 gap-2.5">
@@ -717,9 +723,15 @@
   <!-- 設定・データ管理モーダル -->
   <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
     <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">設定・データ管理</h3>
-        <button type="button" id="btnCloseSettings" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btnBackSettings" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-200 hover:text-white active:scale-95 transition shrink-0" aria-label="戻る">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+          </svg>
+          戻る
+        </button>
+        <h3 class="text-sm font-black text-white truncate">設定・データ管理</h3>
+        <button type="button" id="btnCloseSettings" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white shrink-0" aria-label="閉じる">✕</button>
       </div>
 
       <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
@@ -830,6 +842,47 @@
       let seasonModalMode = 'create';
       let peakModalMode = 'season';
       let toastTimer = null;
+
+      // スマホの戻るボタン（ブラウザバック）でモーダルだけ閉じる管理
+      function pushModalHistory(tag) {
+        try {
+          if (history.state?.modal !== tag) {
+            history.pushState({ modal: tag }, '');
+          }
+        } catch (_) {}
+      }
+
+      function closeAnyOpenModalFromPopstate() {
+        const confirmEl = document.getElementById('confirmDialog');
+        if (!confirmEl.classList.contains('hidden')) {
+          closeConfirm();
+          return;
+        }
+        const peakEl = document.getElementById('peakModal');
+        if (!peakEl.classList.contains('hidden')) {
+          peakEl.classList.add('hidden');
+          return;
+        }
+        const seasonEl = document.getElementById('seasonModal');
+        if (!seasonEl.classList.contains('hidden')) {
+          seasonEl.classList.add('hidden');
+          return;
+        }
+        const addEl = document.getElementById('addModal');
+        if (!addEl.classList.contains('hidden')) {
+          addEl.classList.add('hidden');
+          editingRecordId = null;
+          return;
+        }
+        const settingsEl = document.getElementById('settingsModal');
+        if (!settingsEl.classList.contains('hidden')) {
+          settingsEl.classList.add('hidden');
+        }
+      }
+
+      window.addEventListener('popstate', () => {
+        closeAnyOpenModalFromPopstate();
+      });
 
       function populateStageSelects() {
         document.querySelectorAll('.stage-select').forEach(sel => {
@@ -1655,6 +1708,7 @@
         renderMatchButtons();
         updatePlacementUI();
         document.getElementById('addModal').classList.remove('hidden');
+        pushModalHistory('add');
       }
 
       function openEditModal(id) {
@@ -1689,6 +1743,7 @@
         renderMatchButtons();
         updatePlacementUI();
         document.getElementById('addModal').classList.remove('hidden');
+        pushModalHistory('edit');
       }
 
       function closeAddModal() {
@@ -1802,6 +1857,7 @@
         const currentVal = isSeason ? getSeasonPeakValue(currentRule) : toNumOrNull(appState.allTimeBest?.[currentRule]);
         document.getElementById('inputPeakValue').value = currentVal !== null ? currentVal.toFixed(1) : '';
         document.getElementById('peakModal').classList.remove('hidden');
+        pushModalHistory('peak');
       }
 
       function closePeakModal() {
@@ -1843,6 +1899,7 @@
         }
         updateSeasonPreview();
         document.getElementById('seasonModal').classList.remove('hidden');
+        pushModalHistory('season');
       }
 
       function closeSeasonModal() {
@@ -1853,6 +1910,7 @@
         document.getElementById('settingsCurrentSeasonName').textContent = getCurrentSeason().name;
         document.getElementById('importErrorDetail').classList.add('hidden');
         document.getElementById('settingsModal').classList.remove('hidden');
+        pushModalHistory('settings');
       }
 
       function closeSettingsModal() {
@@ -1973,6 +2031,7 @@
         document.getElementById('btnNewSeason').addEventListener('click', () => openSeasonModal('create'));
         document.getElementById('btnEditSeason').addEventListener('click', () => openSeasonModal('edit'));
 
+        document.getElementById('btnBackSeasonModal').addEventListener('click', closeSeasonModal);
         document.getElementById('btnCloseSeasonModal').addEventListener('click', closeSeasonModal);
         document.getElementById('btnCancelSeasonModal').addEventListener('click', closeSeasonModal);
         document.getElementById('seasonYearInput').addEventListener('input', updateSeasonPreview);
@@ -2000,6 +2059,7 @@
 
         document.getElementById('btnEditSeasonPeak').addEventListener('click', () => openPeakModal('season'));
         document.getElementById('btnEditAllTimeBest').addEventListener('click', () => openPeakModal('allTime'));
+        document.getElementById('btnBackPeakModal').addEventListener('click', closePeakModal);
         document.getElementById('btnClosePeakModal').addEventListener('click', closePeakModal);
         document.getElementById('peakForm').addEventListener('submit', (e) => {
           e.preventDefault();
@@ -2099,6 +2159,7 @@
         });
 
         document.getElementById('btnOpenAddModal').addEventListener('click', openAddModal);
+        document.getElementById('btnBackAddModal').addEventListener('click', closeAddModal);
         document.getElementById('btnCloseAddModal').addEventListener('click', closeAddModal);
         document.getElementById('inputIsPlacement').addEventListener('change', updatePlacementUI);
         document.getElementById('diffSignBtn').addEventListener('click', () => {
@@ -2130,6 +2191,7 @@
         document.getElementById('btnSaveDraft').addEventListener('click', saveDraft);
         document.getElementById('xpForm').addEventListener('submit', handleSaveRecord);
 
+        document.getElementById('btnBackSettings').addEventListener('click', closeSettingsModal);
         document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
         document.getElementById('btnSettingsEditSeason').addEventListener('click', () => {
           closeSettingsModal();

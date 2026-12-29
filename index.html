@@ -308,35 +308,53 @@
         ヤグラ
       </button>
 
-      <!-- ホコ：黒フチなし・丸っこいシャチホコ＋上下の牙＋扇状胸ビレ -->
+      <!-- ホコ：下顎が出ない丸っこいシャチホコ＋上顎の縁・牙＋扇状胸ビレ＋黒フチなし -->
       <button type="button" data-rule="rainmaker" class="rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95">
         <span id="draft-dot-rainmaker" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
         <svg class="w-7 h-7 mb-0.5" viewBox="0 0 32 32" fill="none" aria-hidden="true">
           <defs>
             <linearGradient id="hokoBodyGrad" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#fef08a"/>
-              <stop offset="55%" stop-color="#facc15"/>
+              <stop offset="50%" stop-color="#facc15"/>
               <stop offset="100%" stop-color="#ca8a04"/>
             </linearGradient>
-            <linearGradient id="hokoFinGrad" x1="0" y1="0" x2="1" y2="0.5">
-              <stop offset="0%" stop-color="#fde047"/>
+            <linearGradient id="hokoMouthGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#a16207"/>
+              <stop offset="100%" stop-color="#eab308"/>
+            </linearGradient>
+            <linearGradient id="hokoFinGrad" x1="0" y1="0" x2="1" y2="0.4">
+              <stop offset="0%" stop-color="#facc15"/>
               <stop offset="100%" stop-color="#fef9c3"/>
             </linearGradient>
           </defs>
-          <path d="M16.5 11.5 C17.5 8 15 6.8 12.8 7.5 C14.5 4.2 19.5 3.6 22.8 5.8 C23.8 6.5 23.2 8 21.6 8.8 C22.5 10.2 22 12.5 20.8 14.5 Z" fill="url(#hokoBodyGrad)"/>
-          <path d="M5.5 17.5 C6 12.5 9.8 10.5 13.8 11.2 C17.5 11.8 21.8 13.8 21.8 18.8 C21.8 24.5 16.5 28.2 10.5 27.6 C6.5 27.2 4.8 24 5.5 17.5 Z" fill="url(#hokoBodyGrad)"/>
-          <path d="M14.5 12.5 C16.5 13 18.2 14.2 19.2 16" stroke="#a16207" stroke-width="1.3" stroke-linecap="round" stroke-opacity="0.55"/>
-          <path d="M5.2 18.2 C7.8 17.6 10.8 18 11.8 19.8 C12.5 21.5 11.8 25.5 9 25.8 C6.5 26 4.8 23.8 5.2 18.2 Z" fill="#a16207"/>
-          <path d="M5 17.8 C7.8 17 11.2 17.5 12.2 19.8 C13 21.8 12.2 26 9 26.2 C6.5 26.3 5.2 24.8 4.9 23.2" stroke="#b45309" stroke-width="1.6" stroke-linecap="round" fill="none"/>
-          <polygon points="6.6,18 7.5,21.2 8.4,18" fill="#fef08a"/>
-          <polygon points="9.2,18.2 10,21.2 10.8,18.6" fill="#fef08a"/>
-          <polygon points="6.8,25.2 7.5,23.2 8.2,25.2" fill="#fde047"/>
-          <polygon points="9.2,25.2 9.9,23.4 10.6,25" fill="#fde047"/>
-          <circle cx="9.6" cy="15.2" r="2.1" fill="#fef9c3" fill-opacity="0.85"/>
-          <circle cx="9.6" cy="15.2" r="0.9" fill="#a16207"/>
-          <path d="M18.2 19 L25.8 14.2 C27.2 15.8 27.6 17.8 27 19.5 L19.2 22.2 Z" fill="url(#hokoFinGrad)"/>
-          <path d="M19.5 19.8 L25.8 16.5 M19.8 20.8 L26.5 18.2" stroke="#ca8a04" stroke-width="0.7" stroke-opacity="0.45"/>
-          <ellipse cx="14.2" cy="15.8" rx="2.4" ry="1.3" fill="#fef9c3" fill-opacity="0.5" transform="rotate(-20 14.2 15.8)"/>
+          <!-- 反り返った尾ビレ -->
+          <path d="M17 12.5 C17.5 8.5 15 6.8 12.8 7.5 C13.5 4.2 19 3 23 5.2 C24.2 5.9 23.8 7.8 21.8 8.8 C22.5 10.5 22 12.8 20.5 15 Z" fill="url(#hokoBodyGrad)"/>
+          <!-- 尾のハイライト -->
+          <path d="M15.2 5.8 C17 4.4 19.8 4.2 21.2 5.2" stroke="#fef9c3" stroke-width="1.2" stroke-linecap="round" stroke-opacity="0.7"/>
+          <!-- 丸っこい胴体（下顎は前に出ず、後ろ側へ丸く収まる） -->
+          <path d="M6.8 17 C6.5 13 9.5 11 13.5 11.2 C17.5 11.4 21.5 13.5 21.8 18.8 C22 24.2 17 27.5 11.5 27 C9.2 26.8 7.8 25.5 7.4 23.5 C6.5 22 6.8 19 6.8 17 Z" fill="url(#hokoBodyGrad)"/>
+          <!-- 額のツノ -->
+          <polygon points="8.5,14 12.2,9.8 12.6,14.2" fill="#fde047"/>
+          <!-- 口の中（縦に大きく開く・奥側） -->
+          <path d="M6.2 18.2 C8.5 17.5 12 17.5 13.2 19.2 C14.2 20.8 13.8 24.8 11.2 26 C9 26.5 7 25.2 6.5 23.2 C6 21.5 5.8 19.8 6.2 18.2 Z" fill="url(#hokoMouthGrad)"/>
+          <!-- 上唇の太めな丸みのある縁（下顎は描かない） -->
+          <path d="M4.8 17.6 C4.8 16.2 6.2 15.8 8 16 C10.5 16.2 12.8 16.8 13.8 18.8 C14.2 19.8 14.2 21.5 13.6 22.8" stroke="#eab308" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+          <!-- 下から上唇から生える牙2本 -->
+          <polygon points="7,17.8 7.8,21.4 8.7,18" fill="#fef08a"/>
+          <polygon points="10.8,18.2 11.6,21.2 12.4,18.6" fill="#fef08a"/>
+          <!-- 奥の下側に小さな丸み2つ -->
+          <circle cx="9.2" cy="24.2" r="0.9" fill="#fde047" fill-opacity="0.85"/>
+          <circle cx="11.2" cy="24.2" r="0.9" fill="#fde047" fill-opacity="0.85"/>
+          <!-- 鼻・目のあたり（丸いツヤ） -->
+          <circle cx="9.8" cy="14.6" r="2.2" fill="#fef9c3" fill-opacity="0.85"/>
+          <circle cx="9.8" cy="14.6" r="0.95" fill="#ca8a04"/>
+          <!-- 額のハイライト -->
+          <circle cx="6.8" cy="14.2" r="1.4" fill="#fef9c3" fill-opacity="0.75"/>
+          <!-- 胴体ハイライト -->
+          <ellipse cx="14.8" cy="14.5" rx="2" ry="1.2" fill="#fef9c3" fill-opacity="0.65" transform="rotate(-18 14.8 14.5)"/>
+          <!-- 扇状の胸ビレ -->
+          <path d="M18.2 18.8 L26 14 C27.2 15.6 27.6 17.6 27.2 19.2 L19.2 22 Z" fill="url(#hokoFinGrad)"/>
+          <path d="M19.5 19.6 L26 16.4 M19.8 20.6 L26.6 18" stroke="#fef9c3" stroke-width="0.9" stroke-opacity="0.8"/>
         </svg>
         ホコ
       </button>

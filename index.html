@@ -1,0 +1,1948 @@
+<!DOCTYPE html>
+<html lang="ja" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Xマッチ XPトラッカー | スプラ3</title>
+
+  <!-- PWA風メタタグ（Androidホーム画面追加用） -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><rect width=%22100%22 height=%22100%22 rx=%2224%22 fill=%22%230f172a%22/><text x=%2250%22 y=%2268%22 font-size=%2260%22 font-family=%22sans-serif%22 font-weight=%22900%22 fill=%22%23a3e635%22 text-anchor=%22middle%22>X</text></svg>">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            spla: {
+              bg: '#0f172a',
+              card: '#1e293b',
+              border: '#334155',
+              lime: '#a3e635',
+              amber: '#fbbf24',
+              pink: '#f43f5e',
+              cyan: '#22d3ee'
+            }
+          },
+          fontFamily: {
+            sans: ['"Inter"', '"Hiragino Kaku Gothic ProN"', '"BIZ UDPGothic"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js 4.4.1 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      overscroll-behavior-y: none;
+    }
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type=number] { -moz-appearance: textfield; }
+    /* 画面下部の余白（Powered by Netlifyバッジと最後の履歴カードが重なりにくくするための余白） */
+    .pb-safe { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- ヘッダー -->
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-spla-border px-4 py-3">
+    <div class="max-w-lg mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-spla-lime text-slate-950 font-black text-lg flex items-center justify-center shadow-[0_0_12px_rgba(163,230,53,0.4)]">
+          X
+        </div>
+        <div>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-white">Xマッチ XPトラッカー</h1>
+          <p class="text-[11px] text-slate-400 mt-0.5" id="headerRuleLabel">ガチエリアの記録</p>
+        </div>
+      </div>
+      <button type="button" id="btnOpenSettings" class="p-2.5 rounded-xl bg-spla-card border border-spla-border text-slate-300 hover:text-white active:scale-95 transition" aria-label="設定・バックアップ">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ルール切り替えタブバー（ヘッダーのすぐ下に移動） -->
+  <nav class="sticky top-[57px] z-20 bg-[#0f172a]/95 backdrop-blur-md border-b border-spla-border px-3 py-2">
+    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1.5">
+      <button type="button" data-rule="area" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-area" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🟩</span>
+        エリア
+      </button>
+      <button type="button" data-rule="tower" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-tower" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🗼</span>
+        ヤグラ
+      </button>
+      <button type="button" data-rule="rainmaker" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-rainmaker" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🐟</span>
+        ホコ
+      </button>
+      <button type="button" data-rule="clam" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-clam" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🐚</span>
+        アサリ
+      </button>
+    </div>
+  </nav>
+
+  <!-- シーズン切り替えバー ＋ 「＋ XPを記録」フルワイドボタン -->
+  <div class="bg-[#0f172a]/95 border-b border-spla-border/80 px-3.5 py-2.5">
+    <div class="max-w-lg mx-auto space-y-2.5">
+      <div class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <select id="seasonSelect" aria-label="シーズン選択"
+            class="w-full appearance-none bg-spla-card border border-spla-border focus:border-spla-lime rounded-xl px-3.5 py-2.5 pr-9 text-xs font-black text-white outline-none transition">
+          </select>
+          <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+          </svg>
+        </div>
+        <button type="button" id="btnEditSeason" aria-label="シーズンを編集"
+          class="shrink-0 flex items-center gap-1 px-2.5 py-2.5 rounded-xl bg-spla-card border border-spla-border text-spla-cyan text-xs font-black active:scale-95 transition">
+          <span>✎</span> 編集
+        </button>
+        <button type="button" id="btnNewSeason"
+          class="shrink-0 flex items-center gap-1 px-3 py-2.5 rounded-xl bg-spla-lime/15 border border-spla-lime/40 text-spla-lime text-xs font-black active:scale-95 transition">
+          ＋ 新規
+        </button>
+      </div>
+
+      <!-- XPを記録ボタン（シーズン選択バー直下・フルワイド） -->
+      <button type="button" id="btnOpenAddModal"
+        class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-spla-lime text-slate-950 font-black text-sm shadow-[0_4px_16px_rgba(163,230,53,0.3)] active:scale-[0.98] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+        </svg>
+        XPを記録
+      </button>
+    </div>
+  </div>
+
+  <!-- メインコンテンツ -->
+  <main class="flex-1 w-full max-w-lg mx-auto px-3.5 pt-3 pb-safe space-y-3.5">
+
+    <!-- サマリーカード (2x2グリッド) -->
+    <section class="grid grid-cols-2 gap-2.5">
+      <div class="bg-spla-card border border-spla-border rounded-2xl p-3.5">
+        <div class="text-[11px] font-bold text-slate-400">現在のXP</div>
+        <div class="text-2xl font-black text-white mt-1 tabular-nums" id="statCurrent">---</div>
+        <div class="text-[11px] font-bold mt-1 tabular-nums text-slate-400" id="statDiff">前回比: ---</div>
+      </div>
+
+      <div class="bg-spla-card border border-spla-border rounded-2xl p-3.5 relative">
+        <div class="flex items-start justify-between gap-1">
+          <div class="text-[11px] font-bold text-slate-400 leading-tight">今シーズンの最高XP</div>
+          <button type="button" id="btnEditSeasonPeak" aria-label="今シーズンの最高XPを編集"
+            class="shrink-0 p-1 -mt-1 -mr-1 rounded-lg text-spla-amber hover:bg-amber-950/40 active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+            </svg>
+          </button>
+        </div>
+        <div class="text-2xl font-black text-spla-amber mt-1 tabular-nums" id="statSeasonPeak">---</div>
+        <div class="text-[11px] text-slate-400 mt-1 tabular-nums" id="statCount">記録数: 0回</div>
+      </div>
+
+      <div class="bg-spla-card border border-spla-border rounded-2xl p-3.5">
+        <div class="text-[11px] font-bold text-slate-400">ルール勝率</div>
+        <div class="text-2xl font-black text-spla-cyan mt-1 tabular-nums" id="statWinRate">---%</div>
+        <div class="text-[11px] text-slate-400 mt-1 tabular-nums" id="statWinLoss">0勝 0敗</div>
+      </div>
+
+      <div class="bg-spla-card border border-spla-border rounded-2xl p-3.5">
+        <div class="text-[11px] font-bold text-slate-400">総試合数</div>
+        <div class="text-2xl font-black text-spla-lime mt-1 tabular-nums" id="statMatches">0戦</div>
+        <div class="text-[11px] text-slate-400 mt-1 tabular-nums" id="statSets">○×入力済: 0セット</div>
+      </div>
+    </section>
+
+    <!-- 歴代最高XP（全シーズン共通）カード -->
+    <section class="bg-spla-card border border-spla-pink/40 rounded-2xl px-3.5 py-3 flex items-center justify-between gap-2 shadow">
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-spla-pink"></span>
+          <span class="text-[11px] font-bold text-slate-300">歴代最高XP（全シーズン共通）</span>
+        </div>
+        <div class="flex items-center gap-2 mt-1">
+          <span class="text-xl font-black text-spla-pink tabular-nums" id="statAllTimeBest">---</span>
+          <button type="button" id="btnEditAllTimeBest" aria-label="歴代最高XPを編集"
+            class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-spla-pink/15 border border-spla-pink/35 text-[10px] font-bold text-spla-pink active:scale-95 transition">
+            ✎ 編集
+          </button>
+        </div>
+      </div>
+      <label class="shrink-0 flex flex-col items-center gap-1 cursor-pointer select-none">
+        <span class="text-[10px] font-bold text-slate-400">グラフ表示</span>
+        <div class="relative">
+          <input type="checkbox" id="toggleAllTimeOnChart" class="sr-only peer">
+          <div class="w-10 h-5 bg-slate-800 border border-spla-border rounded-full peer peer-checked:bg-spla-pink/30 peer-checked:border-spla-pink transition"></div>
+          <div class="absolute top-0.5 left-0.5 w-4 h-4 bg-slate-400 rounded-full peer-checked:translate-x-5 peer-checked:bg-spla-pink transition"></div>
+        </div>
+      </label>
+    </section>
+
+    <!-- 途中保存（下書き）再開バナー -->
+    <section id="draftBanner" class="hidden bg-amber-950/40 border border-spla-amber/50 rounded-2xl p-3.5 shadow">
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1 space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-spla-amber animate-pulse"></span>
+            <span class="text-xs font-black text-spla-amber">途中保存あり</span>
+            <span class="text-[11px] text-slate-400" id="draftDateLabel"></span>
+          </div>
+          <div class="text-sm font-black text-white tracking-wider" id="draftMatchesLabel"></div>
+          <div class="text-[11px] text-slate-300 truncate" id="draftWeaponLabel"></div>
+        </div>
+        <div class="flex flex-col gap-1.5 shrink-0">
+          <button type="button" id="btnResumeDraft" class="px-3.5 py-2 rounded-xl bg-spla-amber text-slate-950 font-black text-xs active:scale-95 transition">
+            再開する
+          </button>
+          <button type="button" id="btnDiscardDraft" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-300 font-bold text-[10px] hover:text-rose-400 active:scale-95 transition">
+            破棄
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- グラフセクション -->
+    <section class="bg-spla-card border border-spla-border rounded-2xl p-3.5 shadow-lg">
+      <div class="flex items-center justify-between mb-3 gap-2">
+        <h2 class="text-sm font-bold text-slate-200 flex items-center gap-1.5 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-spla-lime inline-block" id="chartAccentDot"></span>
+          XP推移
+        </h2>
+        <div class="flex items-center gap-1.5">
+          <button type="button" id="btnToggleTooltip"
+            class="px-2 py-1 rounded-xl border text-[10px] font-bold transition active:scale-95 shrink-0">
+            詳細ON
+          </button>
+          <div class="flex bg-[#0f172a] p-0.5 rounded-xl border border-spla-border text-[10px] font-bold shrink-0">
+            <button type="button" data-range="all" class="range-btn px-2 py-1 rounded-lg transition">全期間</button>
+            <button type="button" data-range="10" class="range-btn px-2 py-1 rounded-lg transition">直近10</button>
+            <button type="button" data-range="20" class="range-btn px-2 py-1 rounded-lg transition">直近20</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative w-full h-56" id="chartWrapper">
+        <canvas id="xpChart"></canvas>
+        <div id="emptyChartOverlay" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-spla-card/95 rounded-xl text-center p-4">
+          <p class="text-sm text-slate-200 font-bold">このシーズンの記録がまだありません</p>
+          <p class="text-xs text-slate-400 mt-1">上の「＋ XPを記録」から初回計測を追加してください</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 履歴リストセクション -->
+    <section class="space-y-2.5">
+      <div class="flex items-center justify-between px-1">
+        <h2 class="text-sm font-bold text-slate-200">記録履歴</h2>
+        <span class="text-[11px] text-slate-400">新しい順</span>
+      </div>
+      <div id="historyList" class="space-y-2"></div>
+    </section>
+
+  </main>
+
+  <!-- 記録追加・編集モーダル -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-spla-lime" id="modalAccentDot"></span>
+          <span id="modalTitleText">ガチエリア のXPを記録</span>
+        </h3>
+        <button type="button" id="btnCloseAddModal" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white" aria-label="閉じる">✕</button>
+      </div>
+
+      <form id="xpForm" class="space-y-3.5">
+        <!-- 初回（計測）フラグ -->
+        <label class="flex items-center justify-between bg-[#0f172a] border border-spla-border rounded-2xl px-4 py-3 cursor-pointer">
+          <div>
+            <span class="text-xs font-bold text-slate-200 block">初回・計測として記録</span>
+            <span class="text-[10px] text-slate-400">オンにするとXP増減を使わず結果XPのみ入力します</span>
+          </div>
+          <input type="checkbox" id="inputIsPlacement" class="w-5 h-5 accent-[#a3e635] rounded cursor-pointer">
+        </label>
+
+        <!-- 1セット（最大5試合）○×チェック -->
+        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-300">1セット勝敗（最大5試合）</label>
+            <span id="matchSummaryBadge" class="text-xs font-bold text-slate-400 tabular-nums">未選択</span>
+          </div>
+          <div class="grid grid-cols-5 gap-2" id="matchButtonsContainer"></div>
+          <p class="text-[10px] text-slate-500 text-center">タップで切替：－（未入力） → ○（勝ち） → ×（負け）</p>
+        </div>
+
+        <!-- XP増減 & 結果XP（双方向連動） -->
+        <div class="bg-[#0f172a]/70 border border-spla-border rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]" id="prevXpRefRow">
+            <span class="font-bold text-slate-400">基準（直前のXP）</span>
+            <span class="font-black text-slate-200 tabular-nums" id="prevXpRefText">なし（初回）</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5" id="xpInputGrid">
+            <div id="diffInputWrapper">
+              <label for="inputDiffAbs" class="block text-xs font-bold text-slate-400 mb-1">XP増減</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="diffSignBtn"
+                  class="shrink-0 w-10 h-11 rounded-xl bg-spla-lime/20 border border-spla-lime/50 text-spla-lime font-black text-lg flex items-center justify-center active:scale-95 transition">
+                  ＋
+                </button>
+                <input type="number" step="0.1" inputmode="decimal" id="inputDiffAbs" placeholder="45.2"
+                  class="w-full h-11 bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-3 text-base font-black text-white outline-none tabular-nums">
+              </div>
+            </div>
+            <div id="endXpWrapper">
+              <label for="inputXp" class="block text-xs font-bold text-slate-400 mb-1" id="endXpLabel">結果XP (必須)</label>
+              <input type="number" step="0.1" inputmode="decimal" id="inputXp" required placeholder="1850.4"
+                class="w-full h-11 bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-3 text-lg font-black text-white outline-none tabular-nums">
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-500" id="xpCalcHint">※XP増減を入力すると結果XPを自動計算します（直接入力でもOK）</p>
+        </div>
+
+        <!-- 日付（時間なし） -->
+        <div>
+          <label for="inputDate" class="block text-xs font-bold text-slate-400 mb-1">日付</label>
+          <input type="date" id="inputDate" required
+            class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none">
+        </div>
+
+        <!-- 使用ブキ（全11ブキ種 プルダウン＋その他手入力のみ） -->
+        <div>
+          <label for="inputWeaponSelect" class="block text-xs font-bold text-slate-400 mb-1">使用ブキ</label>
+          <div class="relative">
+            <select id="inputWeaponSelect"
+              class="w-full appearance-none bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 pr-10 text-sm font-bold text-white outline-none">
+              <optgroup label="シューター">
+                <option value="わかばシューター">わかばシューター</option>
+                <option value="もみじシューター">もみじシューター</option>
+                <option value="スプラシューター">スプラシューター</option>
+                <option value="スプラシューターコラボ">スプラシューターコラボ</option>
+                <option value="ボールドマーカー">ボールドマーカー</option>
+                <option value="ボールドマーカーネオ">ボールドマーカーネオ</option>
+                <option value="シャープマーカー">シャープマーカー</option>
+                <option value="シャープマーカーネオ">シャープマーカーネオ</option>
+                <option value="プロモデラーMG">プロモデラーMG</option>
+                <option value="プロモデラーRG">プロモデラーRG</option>
+                <option value="N-ZAP85">N-ZAP85</option>
+                <option value="N-ZAP89">N-ZAP89</option>
+                <option value="プライムシューター">プライムシューター</option>
+                <option value="プライムシューターコラボ">プライムシューターコラボ</option>
+                <option value="L3リールガン">L3リールガン</option>
+                <option value="L3リールガンD">L3リールガンD</option>
+                <option value="H3リールガン">H3リールガン</option>
+                <option value="H3リールガンD">H3リールガンD</option>
+                <option value="ボトルガイザー">ボトルガイザー</option>
+                <option value="ボトルガイザーフォイル">ボトルガイザーフォイル</option>
+                <option value=".52ガロン">.52ガロン</option>
+                <option value=".52ガロンデコ">.52ガロンデコ</option>
+                <option value=".96ガロン">.96ガロン</option>
+                <option value=".96ガロンデコ">.96ガロンデコ</option>
+                <option value="ジェットスイーパー">ジェットスイーパー</option>
+                <option value="ジェットスイーパーカスタム">ジェットスイーパーカスタム</option>
+                <option value="スペースシューター">スペースシューター</option>
+                <option value="スペースシューターコラボ">スペースシューターコラボ</option>
+              </optgroup>
+              <optgroup label="ブラスター">
+                <option value="ノヴァブラスター">ノヴァブラスター</option>
+                <option value="ノヴァブラスターネオ">ノヴァブラスターネオ</option>
+                <option value="ホットブラスター">ホットブラスター</option>
+                <option value="ホットブラスターカスタム">ホットブラスターカスタム</option>
+                <option value="ロングブラスター">ロングブラスター</option>
+                <option value="ロングブラスターカスタム">ロングブラスターカスタム</option>
+                <option value="クラッシュブラスター">クラッシュブラスター</option>
+                <option value="クラッシュブラスターネオ">クラッシュブラスターネオ</option>
+                <option value="ラピッドブラスター">ラピッドブラスター</option>
+                <option value="ラピッドブラスターデコ" selected>ラピッドブラスターデコ</option>
+                <option value="Rブラスターエリート">Rブラスターエリート</option>
+                <option value="Rブラスターエリートデコ">Rブラスターエリートデコ</option>
+                <option value="S-BLAST92">S-BLAST92</option>
+                <option value="S-BLAST91">S-BLAST91</option>
+              </optgroup>
+              <optgroup label="ローラー">
+                <option value="カーボンローラー">カーボンローラー</option>
+                <option value="カーボンローラーデコ">カーボンローラーデコ</option>
+                <option value="スプラローラー">スプラローラー</option>
+                <option value="スプラローラーコラボ">スプラローラーコラボ</option>
+                <option value="ダイナモローラー">ダイナモローラー</option>
+                <option value="ダイナモローラーテスラ">ダイナモローラーテスラ</option>
+                <option value="ヴァリアブルローラー">ヴァリアブルローラー</option>
+                <option value="ヴァリアブルローラーフォイル">ヴァリアブルローラーフォイル</option>
+                <option value="ワイドローラー">ワイドローラー</option>
+                <option value="ワイドローラーコラボ">ワイドローラーコラボ</option>
+              </optgroup>
+              <optgroup label="フデ">
+                <option value="パブロ">パブロ</option>
+                <option value="パブロ・ヒュー">パブロ・ヒュー</option>
+                <option value="ホクサイ">ホクサイ</option>
+                <option value="ホクサイ・ヒュー">ホクサイ・ヒュー</option>
+                <option value="フィンセント">フィンセント</option>
+                <option value="フィンセント・ヒュー">フィンセント・ヒュー</option>
+              </optgroup>
+              <optgroup label="チャージャー">
+                <option value="スクイックリンα">スクイックリンα</option>
+                <option value="スクイックリンβ">スクイックリンβ</option>
+                <option value="スプラチャージャー">スプラチャージャー</option>
+                <option value="スプラチャージャーコラボ">スプラチャージャーコラボ</option>
+                <option value="スプラスコープ">スプラスコープ</option>
+                <option value="スプラスコープコラボ">スプラスコープコラボ</option>
+                <option value="リッター4K">リッター4K</option>
+                <option value="リッター4Kカスタム">リッター4Kカスタム</option>
+                <option value="4Kスコープ">4Kスコープ</option>
+                <option value="4Kスコープカスタム">4Kスコープカスタム</option>
+                <option value="14式竹筒銃・甲">14式竹筒銃・甲</option>
+                <option value="14式竹筒銃・乙">14式竹筒銃・乙</option>
+                <option value="ソイチューバー">ソイチューバー</option>
+                <option value="ソイチューバーカスタム">ソイチューバーカスタム</option>
+                <option value="R-PEN/5H">R-PEN/5H</option>
+                <option value="R-PEN/5B">R-PEN/5B</option>
+              </optgroup>
+              <optgroup label="スロッシャー">
+                <option value="バケットスロッシャー">バケットスロッシャー</option>
+                <option value="バケットスロッシャーデコ">バケットスロッシャーデコ</option>
+                <option value="ヒッセン">ヒッセン</option>
+                <option value="ヒッセン・ヒュー">ヒッセン・ヒュー</option>
+                <option value="スクリュースロッシャー">スクリュースロッシャー</option>
+                <option value="スクリュースロッシャーネオ">スクリュースロッシャーネオ</option>
+                <option value="オーバーフロッシャー">オーバーフロッシャー</option>
+                <option value="オーバーフロッシャーデコ">オーバーフロッシャーデコ</option>
+                <option value="エクスプロッシャー">エクスプロッシャー</option>
+                <option value="エクスプロッシャーカスタム">エクスプロッシャーカスタム</option>
+                <option value="モップリン">モップリン</option>
+                <option value="モップリンD">モップリンD</option>
+              </optgroup>
+              <optgroup label="スピナー">
+                <option value="スプラスピナー">スプラスピナー</option>
+                <option value="スプラスピナーコラボ">スプラスピナーコラボ</option>
+                <option value="バレルスピナー">バレルスピナー</option>
+                <option value="バレルスピナーデコ">バレルスピナーデコ</option>
+                <option value="ハイドラント">ハイドラント</option>
+                <option value="ハイドラントカスタム">ハイドラントカスタム</option>
+                <option value="クーゲルシュライバー">クーゲルシュライバー</option>
+                <option value="クーゲルシュライバー・ヒュー">クーゲルシュライバー・ヒュー</option>
+                <option value="ノーチラス47">ノーチラス47</option>
+                <option value="ノーチラス79">ノーチラス79</option>
+                <option value="イグザミナー">イグザミナー</option>
+                <option value="イグザミナー・ヒュー">イグザミナー・ヒュー</option>
+              </optgroup>
+              <optgroup label="マニューバー">
+                <option value="スパッタリー">スパッタリー</option>
+                <option value="スパッタリー・ヒュー">スパッタリー・ヒュー</option>
+                <option value="スプラマニューバー">スプラマニューバー</option>
+                <option value="スプラマニューバーコラボ">スプラマニューバーコラボ</option>
+                <option value="ケルビン525">ケルビン525</option>
+                <option value="ケルビン525デコ">ケルビン525デコ</option>
+                <option value="デュアルスイーパー">デュアルスイーパー</option>
+                <option value="デュアルスイーパーカスタム">デュアルスイーパーカスタム</option>
+                <option value="クアッドホッパーブラック">クアッドホッパーブラック</option>
+                <option value="クアッドホッパーホワイト">クアッドホッパーホワイト</option>
+                <option value="ガエンFF">ガエンFF</option>
+                <option value="ガエンFFカスタム">ガエンFFカスタム</option>
+              </optgroup>
+              <optgroup label="シェルター">
+                <option value="パラシェルター">パラシェルター</option>
+                <option value="パラシェルターソレーラ">パラシェルターソレーラ</option>
+                <option value="キャンピングシェルター">キャンピングシェルター</option>
+                <option value="キャンピングシェルターソレーラ">キャンピングシェルターソレーラ</option>
+                <option value="スパイガジェット">スパイガジェット</option>
+                <option value="スパイガジェットソレーラ">スパイガジェットソレーラ</option>
+                <option value="24式張替傘・甲">24式張替傘・甲</option>
+                <option value="24式張替傘・乙">24式張替傘・乙</option>
+              </optgroup>
+              <optgroup label="ストリンガー">
+                <option value="トライストリンガー">トライストリンガー</option>
+                <option value="トライストリンガーコラボ">トライストリンガーコラボ</option>
+                <option value="LACT-450">LACT-450</option>
+                <option value="LACT-450デコ">LACT-450デコ</option>
+                <option value="フルイドV">フルイドV</option>
+                <option value="フルイドVカスタム">フルイドVカスタム</option>
+              </optgroup>
+              <optgroup label="ワイパー">
+                <option value="ドライブワイパー">ドライブワイパー</option>
+                <option value="ドライブワイパーデコ">ドライブワイパーデコ</option>
+                <option value="ジムワイパー">ジムワイパー</option>
+                <option value="ジムワイパー・ヒュー">ジムワイパー・ヒュー</option>
+                <option value="デンタルワイパーミント">デンタルワイパーミント</option>
+                <option value="デンタルワイパースミ">デンタルワイパースミ</option>
+              </optgroup>
+              <optgroup label="その他">
+                <option value="__other__">その他（手入力）</option>
+              </optgroup>
+            </select>
+            <svg class="w-4 h-4 text-slate-400 pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
+            </svg>
+          </div>
+          <input type="text" id="inputWeaponCustom" placeholder="ブキ名を入力してください"
+            class="hidden mt-2 w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm font-bold text-white outline-none">
+        </div>
+
+        <!-- メモ -->
+        <div>
+          <label for="inputMemo" class="block text-xs font-bold text-slate-400 mb-1">メモ（任意：ステージ・反省点など）</label>
+          <textarea id="inputMemo" rows="2" placeholder="例: マサバ好調、最後ノックアウト勝ち！"
+            class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-4 py-2.5 text-sm text-white outline-none resize-none"></textarea>
+        </div>
+
+        <div class="flex gap-2.5 pt-1">
+          <button type="button" id="btnSaveDraft" class="flex-1 py-3 rounded-2xl bg-slate-800 border border-spla-amber/50 text-spla-amber font-black text-sm active:scale-95 transition">
+            途中保存
+          </button>
+          <button type="submit" id="btnSubmitRecord" class="flex-[1.6] py-3 rounded-2xl bg-spla-lime text-slate-950 font-black text-base active:scale-95 transition">
+            保存する
+          </button>
+        </div>
+
+        <!-- 編集時のみ表示する削除ボタン -->
+        <div id="editDeleteSection" class="hidden pt-2 border-t border-spla-border">
+          <button type="button" id="btnDeleteRecordInModal"
+            class="w-full py-2.5 rounded-xl bg-rose-950/50 border border-rose-800/60 text-rose-300 text-xs font-bold hover:bg-rose-900/50 active:scale-95 transition flex items-center justify-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path>
+            </svg>
+            この記録を削除する
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 最高XP 編集モーダル（今シーズン／歴代共通） -->
+  <div id="peakModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xs bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white" id="peakModalTitle">最高XPを編集</h3>
+        <button type="button" id="btnClosePeakModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <p class="text-[11px] text-slate-400 leading-relaxed" id="peakModalDesc"></p>
+      <form id="peakForm" class="space-y-3">
+        <input type="number" step="0.1" inputmode="decimal" id="inputPeakValue" required placeholder="例: 2150.0"
+          class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-amber rounded-2xl px-4 py-3 text-xl font-black text-white outline-none tabular-nums">
+        <button type="submit" id="btnSavePeak" class="w-full py-3 rounded-2xl bg-spla-amber text-slate-950 font-black text-sm active:scale-95 transition">
+          保存する
+        </button>
+        <button type="button" id="btnResetPeakAuto" class="w-full py-2.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-300 active:scale-95 transition">
+          記録の最大値にリセット（自動）
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- シーズン追加・編集モーダル -->
+  <div id="seasonModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white" id="seasonModalTitle">新規シーズンを追加</h3>
+        <button type="button" id="btnCloseSeasonModal" class="p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <form id="seasonForm" class="space-y-4">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="seasonYearInput" class="block text-xs font-bold text-slate-400 mb-1">年</label>
+            <input type="number" id="seasonYearInput" inputmode="numeric" min="2020" max="2099" required
+              class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none tabular-nums">
+          </div>
+          <div>
+            <label for="seasonTermSelect" class="block text-xs font-bold text-slate-400 mb-1">季節</label>
+            <select id="seasonTermSelect"
+              class="w-full bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-3.5 py-2.5 text-sm font-bold text-white outline-none">
+              <option value="春">春</option>
+              <option value="夏">夏</option>
+              <option value="秋">秋</option>
+              <option value="冬">冬</option>
+            </select>
+          </div>
+        </div>
+        <div class="bg-[#0f172a] border border-spla-border rounded-2xl px-4 py-3 text-center">
+          <div class="text-[10px] font-bold text-slate-400" id="seasonPreviewLabel">作成されるシーズン名</div>
+          <div class="text-lg font-black text-spla-lime mt-0.5" id="seasonNamePreview">2026冬</div>
+          <div class="text-[11px] font-bold text-rose-400 mt-1 hidden" id="seasonDuplicateWarning">※同じ名前のシーズンがすでに存在します</div>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <button type="button" id="btnCancelSeasonModal" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 active:scale-95">キャンセル</button>
+          <button type="submit" id="btnSubmitSeasonModal" class="py-2.5 rounded-xl bg-spla-lime text-xs font-black text-slate-950 active:scale-95">作成する</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 設定・データ管理モーダル -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-black text-white">設定・データ管理</h3>
+        <button type="button" id="btnCloseSettings" class="p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+
+      <!-- シーズン管理 -->
+      <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
+        <div class="text-xs font-bold text-slate-400">現在のシーズン管理</div>
+        <div class="text-sm font-black text-white" id="settingsCurrentSeasonName">---</div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnSettingsEditSeason" class="py-2.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-spla-cyan active:scale-95">
+            シーズンを編集
+          </button>
+          <button type="button" id="btnSettingsDeleteSeason" class="py-2.5 rounded-xl bg-rose-950/60 border border-rose-800/60 text-xs font-bold text-rose-300 active:scale-95">
+            シーズンを削除
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5">
+        <button type="button" id="btnExportJson" class="w-full py-3 px-4 rounded-2xl bg-slate-800 border border-spla-border text-sm font-bold text-white flex items-center justify-between active:scale-98">
+          <span>JSONファイルをダウンロード</span>
+          <span class="text-spla-cyan text-xs">エクスポート</span>
+        </button>
+
+        <button type="button" id="btnCopyJson" class="w-full py-3 px-4 rounded-2xl bg-slate-800 border border-spla-border text-sm font-bold text-white flex items-center justify-between active:scale-98">
+          <span>データをクリップボードにコピー</span>
+          <span class="text-spla-lime text-xs">コピー</span>
+        </button>
+
+        <label class="w-full py-3 px-4 rounded-2xl bg-slate-800 border border-spla-border text-sm font-bold text-white flex items-center justify-between cursor-pointer active:scale-98">
+          <span>JSONファイルから復元</span>
+          <span class="text-spla-amber text-xs">インポート</span>
+          <input type="file" id="inputImportFile" accept=".json,application/json,text/plain" class="hidden">
+        </label>
+
+        <!-- JSONテキスト貼り付け復元（Android Chromeフォールバック） -->
+        <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2">
+          <label for="pasteJsonTextarea" class="block text-xs font-bold text-slate-300">JSONテキストを貼り付けて復元</label>
+          <textarea id="pasteJsonTextarea" rows="3" placeholder='{"version": 2, ...} または {"area": [...]} を貼り付け'
+            class="w-full bg-spla-card border border-spla-border focus:border-spla-amber rounded-xl px-3 py-2 text-[11px] font-mono text-slate-200 outline-none resize-none"></textarea>
+          <button type="button" id="btnImportText" class="w-full py-2.5 rounded-xl bg-spla-amber/20 border border-spla-amber/50 text-spla-amber text-xs font-black active:scale-98">
+            貼り付けたJSONから復元する
+          </button>
+          <p id="importErrorDetail" class="hidden text-[11px] font-bold text-rose-400 break-words"></p>
+        </div>
+
+        <!-- 初期化 -->
+        <div class="pt-3 border-t border-spla-border space-y-2">
+          <button type="button" id="btnSettingsResetAll" class="w-full py-3 rounded-xl bg-rose-700 hover:bg-rose-600 text-xs font-black text-white active:scale-98">
+            全データを初期化（リセット）
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 確認ダイアログ -->
+  <div id="confirmDialog" class="hidden fixed inset-0 z-[60] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xs bg-spla-card border border-spla-border rounded-3xl p-5 text-center space-y-4 shadow-2xl">
+      <h4 class="text-base font-black text-white" id="confirmTitle">確認</h4>
+      <p class="text-xs text-slate-300 leading-relaxed" id="confirmMessage"></p>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button type="button" id="btnConfirmCancel" class="py-2.5 rounded-xl bg-slate-800 text-xs font-bold text-slate-300 active:scale-95">キャンセル</button>
+        <button type="button" id="btnConfirmOk" class="py-2.5 rounded-xl bg-rose-600 text-xs font-bold text-white active:scale-95">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- トースト通知 -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-opacity duration-200 max-w-[92vw]">
+    <div class="px-4 py-2 rounded-full bg-slate-900/95 border border-spla-lime/60 text-xs font-bold text-spla-lime shadow-xl text-center break-words" id="toastText"></div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ==========================================
+      // 定数・状態
+      // ==========================================
+      const STORAGE_KEY_V2 = 'spla3_xp_tracker_v2';
+      const LEGACY_DATA_KEY_V1 = 'spla3_xp_tracker_v1';
+      const LEGACY_DRAFTS_KEY_V1 = 'spla3_xp_drafts_v1';
+
+      const RULES = {
+        area:      { name: 'ガチエリア',     color: '#a3e635', rgba: 'rgba(163, 230, 53, 0.16)' },
+        tower:     { name: 'ガチヤグラ',     color: '#22d3ee', rgba: 'rgba(34, 211, 238, 0.16)' },
+        rainmaker: { name: 'ガチホコバトル', color: '#fbbf24', rgba: 'rgba(251, 191, 36, 0.16)' },
+        clam:      { name: 'ガチアサリ',     color: '#f43f5e', rgba: 'rgba(244, 63, 94, 0.16)' }
+      };
+
+      const RULE_KEYS = ['area', 'tower', 'rainmaker', 'clam'];
+
+      let appState = createDefaultState();
+      let currentRule = 'area';
+      let currentRange = 'all';
+      let chartInstance = null;
+      let confirmCallback = null;
+
+      // モーダル操作状態
+      let editingRecordId = null;
+      let basePrevXp = null;
+      let currentMatches = [null, null, null, null, null];
+      let currentDiffSign = 1;
+      let seasonModalMode = 'create';
+      let peakModalMode = 'season'; // 'season' | 'allTime'
+      let toastTimer = null;
+
+      // ==========================================
+      // 初期化・ストレージ管理
+      // ==========================================
+      function createEmptyRuleObj(val) {
+        return { area: val, tower: val, rainmaker: val, clam: val };
+      }
+
+      function createEmptyRuleData() {
+        return { area: [], tower: [], rainmaker: [], clam: [] };
+      }
+
+      function generateId(prefix) {
+        return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+      }
+
+      function createSeason(name) {
+        return {
+          id: generateId('season'),
+          name: String(name || '2026冬').trim(),
+          data: createEmptyRuleData(),
+          seasonPeaks: createEmptyRuleObj(null),
+          drafts: createEmptyRuleObj(null)
+        };
+      }
+
+      function createDefaultState() {
+        const initialSeason = createSeason('2026冬');
+        return {
+          version: 2,
+          activeSeasonId: initialSeason.id,
+          seasons: [initialSeason],
+          allTimeBest: createEmptyRuleObj(null),
+          showAllTimeLine: true,
+          showChartTooltip: true
+        };
+      }
+
+      function toNumOrNull(v) {
+        if (v === null || v === undefined || v === '') return null;
+        const n = Number(v);
+        return Number.isFinite(n) ? Math.round(n * 10) / 10 : null;
+      }
+
+      function normalizeDateStr(str) {
+        if (!str) return '';
+        return String(str).slice(0, 10);
+      }
+
+      function getTodayDateStr() {
+        const now = new Date();
+        const yyyy = now.getFullYear();
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function normalizeRecord(raw) {
+        if (!raw || typeof raw !== 'object') return null;
+        const xp = toNumOrNull(raw.xp);
+        if (xp === null) return null;
+        const memo = raw.memo ? String(raw.memo) : '';
+        const matches = Array.isArray(raw.matches)
+          ? raw.matches.filter(m => m === 'W' || m === 'L').slice(0, 5)
+          : [];
+        return {
+          id: raw.id ? String(raw.id) : generateId('rec'),
+          date: normalizeDateStr(raw.date) || getTodayDateStr(),
+          xp,
+          diff: toNumOrNull(raw.diff),
+          isPlacement: Boolean(raw.isPlacement),
+          matches,
+          weapon: raw.weapon ? String(raw.weapon) : '',
+          memo
+        };
+      }
+
+      function normalizeRuleData(obj) {
+        const out = createEmptyRuleData();
+        RULE_KEYS.forEach(k => {
+          out[k] = Array.isArray(obj?.[k]) ? obj[k].map(normalizeRecord).filter(Boolean) : [];
+        });
+        return out;
+      }
+
+      function normalizePeakObj(obj) {
+        const out = createEmptyRuleObj(null);
+        RULE_KEYS.forEach(k => { out[k] = toNumOrNull(obj?.[k]); });
+        return out;
+      }
+
+      function normalizeDraftsObj(obj) {
+        const out = createEmptyRuleObj(null);
+        RULE_KEYS.forEach(k => { out[k] = obj?.[k] && typeof obj[k] === 'object' ? obj[k] : null; });
+        return out;
+      }
+
+      function buildStateFromV2(parsed) {
+        const seasons = (Array.isArray(parsed.seasons) ? parsed.seasons : [])
+          .filter(s => s && typeof s === 'object')
+          .map(s => ({
+            id: s.id ? String(s.id) : generateId('season'),
+            name: String(s.name || '名称未設定').trim(),
+            data: normalizeRuleData(s.data),
+            seasonPeaks: normalizePeakObj(s.seasonPeaks),
+            drafts: normalizeDraftsObj(s.drafts)
+          }));
+        if (seasons.length === 0) seasons.push(createSeason('2026冬'));
+        const activeId = parsed.activeSeasonId && seasons.some(s => s.id === parsed.activeSeasonId)
+          ? parsed.activeSeasonId
+          : seasons[0].id;
+        return {
+          version: 2,
+          activeSeasonId: activeId,
+          seasons,
+          allTimeBest: normalizePeakObj(parsed.allTimeBest),
+          showAllTimeLine: parsed.showAllTimeLine !== false,
+          showChartTooltip: parsed.showChartTooltip !== false
+        };
+      }
+
+      function loadFromStorage() {
+        try {
+          const rawV2 = localStorage.getItem(STORAGE_KEY_V2);
+          if (rawV2) {
+            const parsed = JSON.parse(rawV2);
+            if (parsed && typeof parsed === 'object') {
+              appState = buildStateFromV2(parsed);
+              return;
+            }
+          }
+          // 旧v1からの自動移行
+          const rawV1 = localStorage.getItem(LEGACY_DATA_KEY_V1);
+          const rawDraftsV1 = localStorage.getItem(LEGACY_DRAFTS_KEY_V1);
+          if (rawV1 || rawDraftsV1) {
+            const migrated = createSeason('2026冬');
+            if (rawV1) migrated.data = normalizeRuleData(JSON.parse(rawV1));
+            if (rawDraftsV1) migrated.drafts = normalizeDraftsObj(JSON.parse(rawDraftsV1));
+            appState = {
+              version: 2,
+              activeSeasonId: migrated.id,
+              seasons: [migrated],
+              allTimeBest: createEmptyRuleObj(null),
+              showAllTimeLine: true,
+              showChartTooltip: true
+            };
+            saveToStorage();
+            return;
+          }
+        } catch (err) {
+          console.error('loadFromStorage error:', err);
+        }
+        appState = createDefaultState();
+      }
+
+      function saveToStorage() {
+        try {
+          appState.version = 2;
+          localStorage.setItem(STORAGE_KEY_V2, JSON.stringify(appState));
+        } catch (err) {
+          console.error('saveToStorage error:', err);
+          showToast('保存に失敗しました（容量を確認してください）');
+        }
+      }
+
+      function getCurrentSeason() {
+        if (!Array.isArray(appState.seasons) || appState.seasons.length === 0) {
+          const s = createSeason('2026冬');
+          appState.seasons = [s];
+          appState.activeSeasonId = s.id;
+        }
+        let found = appState.seasons.find(s => s.id === appState.activeSeasonId);
+        if (!found) {
+          found = appState.seasons[0];
+          appState.activeSeasonId = found.id;
+        }
+        if (!found.data) found.data = createEmptyRuleData();
+        if (!found.seasonPeaks) found.seasonPeaks = createEmptyRuleObj(null);
+        if (!found.drafts) found.drafts = createEmptyRuleObj(null);
+        return found;
+      }
+
+      function getSortedRecords(ruleKey) {
+        const season = getCurrentSeason();
+        return [...(season.data[ruleKey] || [])].sort((a, b) => {
+          const da = normalizeDateStr(a.date);
+          const db = normalizeDateStr(b.date);
+          if (da !== db) return da.localeCompare(db);
+          return String(a.id || '').localeCompare(String(b.id || ''));
+        });
+      }
+
+      function getSeasonPeakValue(ruleKey) {
+        const season = getCurrentSeason();
+        const manual = toNumOrNull(season.seasonPeaks?.[ruleKey]);
+        if (manual !== null) return manual;
+        const recs = season.data[ruleKey] || [];
+        return recs.length > 0 ? Math.max(...recs.map(r => r.xp)) : null;
+      }
+
+      function getAllTimeRecordMax(ruleKey) {
+        let max = null;
+        appState.seasons.forEach(s => {
+          (s.data?.[ruleKey] || []).forEach(r => {
+            if (typeof r.xp === 'number' && !isNaN(r.xp)) {
+              if (max === null || r.xp > max) max = r.xp;
+            }
+          });
+        });
+        return max;
+      }
+
+      // ==========================================
+      // Chart.js 水平破線プラグイン（今シーズン最高XP & 歴代最高XP）
+      // ==========================================
+      function drawHorizontalLine(chart, value, color, labelText, alignLeft) {
+        if (typeof value !== 'number' || !Number.isFinite(value)) return;
+        const { ctx, chartArea, scales } = chart;
+        if (!chartArea || !scales?.y) return;
+        const yPos = scales.y.getPixelForValue(value);
+        if (yPos < chartArea.top - 10 || yPos > chartArea.bottom + 10) return;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.setLineDash([6, 4]);
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = color;
+        ctx.moveTo(chartArea.left, yPos);
+        ctx.lineTo(chartArea.right, yPos);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.font = '700 10px Inter, "Hiragino Kaku Gothic ProN", sans-serif';
+        const tw = ctx.measureText(labelText).width;
+        const bw = tw + 12;
+        const bh = 18;
+        const bx = alignLeft ? chartArea.left + 4 : chartArea.right - bw - 4;
+        const by = Math.max(chartArea.top + 2, yPos - bh - 3);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, bh, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = color;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(labelText, bx + 6, by + bh / 2 + 0.5);
+        ctx.restore();
+      }
+
+      const peakLinesPlugin = {
+        id: 'peakLinesPlugin',
+        afterDatasetsDraw(chart) {
+          const opts = chart.options.plugins?.peakLines;
+          if (!opts) return;
+          if (typeof opts.seasonPeak === 'number') {
+            drawHorizontalLine(chart, opts.seasonPeak, '#fbbf24', `今季最高: ${opts.seasonPeak.toFixed(1)}`, true);
+          }
+          if (opts.showAllTime && typeof opts.allTimePeak === 'number') {
+            drawHorizontalLine(chart, opts.allTimePeak, '#f43f5e', `歴代最高: ${opts.allTimePeak.toFixed(1)}`, false);
+          }
+        }
+      };
+
+      // ==========================================
+      // 描画関数
+      // ==========================================
+      function renderAll() {
+        renderSeasonSelect();
+        renderRuleTabs();
+        renderRangeButtons();
+        renderTooltipToggleUI();
+        document.getElementById('toggleAllTimeOnChart').checked = Boolean(appState.showAllTimeLine);
+
+        const records = getSortedRecords(currentRule);
+        renderSummary(records);
+        renderDraftIndicators();
+        renderChart(records);
+        renderHistory(records);
+      }
+
+      function renderSeasonSelect() {
+        const sel = document.getElementById('seasonSelect');
+        sel.innerHTML = '';
+        appState.seasons.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.name;
+          if (s.id === appState.activeSeasonId) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      function renderRuleTabs() {
+        const rule = RULES[currentRule];
+        document.getElementById('headerRuleLabel').textContent = `${rule.name}の記録`;
+        document.getElementById('chartAccentDot').style.backgroundColor = rule.color;
+        document.getElementById('modalAccentDot').style.backgroundColor = rule.color;
+
+        document.querySelectorAll('.rule-tab').forEach(btn => {
+          const key = btn.dataset.rule;
+          if (key === currentRule) {
+            btn.className = 'rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-black transition bg-slate-800 text-white ring-1 ring-spla-lime/50';
+          } else {
+            btn.className = 'rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition text-slate-400 hover:text-slate-200';
+          }
+        });
+      }
+
+      function renderRangeButtons() {
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          if (btn.dataset.range === currentRange) {
+            btn.className = 'range-btn px-2 py-1 rounded-lg transition bg-spla-lime text-slate-950 font-black';
+          } else {
+            btn.className = 'range-btn px-2 py-1 rounded-lg transition text-slate-400 hover:text-white';
+          }
+        });
+      }
+
+      function renderTooltipToggleUI() {
+        const btn = document.getElementById('btnToggleTooltip');
+        const on = appState.showChartTooltip !== false;
+        btn.textContent = on ? '詳細ON' : '詳細OFF';
+        btn.className = on
+          ? 'px-2 py-1 rounded-xl border border-spla-cyan/50 bg-spla-cyan/15 text-spla-cyan text-[10px] font-bold transition active:scale-95 shrink-0'
+          : 'px-2 py-1 rounded-xl border border-spla-border bg-slate-800 text-slate-400 text-[10px] font-bold transition active:scale-95 shrink-0';
+      }
+
+      function formatMatchesMeta(matches) {
+        if (!Array.isArray(matches)) return null;
+        const played = matches.filter(m => m === 'W' || m === 'L');
+        if (played.length === 0) return null;
+        const wins = played.filter(m => m === 'W').length;
+        const losses = played.filter(m => m === 'L').length;
+        const marks = played.map(m => (m === 'W' ? '○' : '×')).join('');
+        return { wins, losses, marks, label: `${wins}勝${losses}敗` };
+      }
+
+      function renderSummary(records) {
+        const seasonPeak = getSeasonPeakValue(currentRule);
+        const allTimeVal = toNumOrNull(appState.allTimeBest?.[currentRule]);
+
+        document.getElementById('statSeasonPeak').textContent = seasonPeak !== null ? seasonPeak.toFixed(1) : '---';
+        document.getElementById('statAllTimeBest').textContent = allTimeVal !== null ? allTimeVal.toFixed(1) : '---';
+        document.getElementById('statCount').textContent = `記録数: ${records.length}回`;
+
+        let totalW = 0, totalL = 0, sets = 0;
+        records.forEach(r => {
+          const meta = formatMatchesMeta(r.matches);
+          if (meta) {
+            totalW += meta.wins;
+            totalL += meta.losses;
+            sets++;
+          }
+        });
+        const total = totalW + totalL;
+        document.getElementById('statMatches').textContent = `${total}戦`;
+        document.getElementById('statSets').textContent = `○×入力済: ${sets}セット`;
+        document.getElementById('statWinLoss').textContent = `${totalW}勝 ${totalL}敗`;
+        document.getElementById('statWinRate').textContent = total > 0 ? `${((totalW / total) * 100).toFixed(1)}%` : '---%';
+
+        const curEl = document.getElementById('statCurrent');
+        const diffEl = document.getElementById('statDiff');
+        if (records.length === 0) {
+          curEl.textContent = '---';
+          diffEl.textContent = '前回比: ---';
+          diffEl.className = 'text-[11px] font-bold mt-1 text-slate-500 tabular-nums';
+          return;
+        }
+        const latest = records[records.length - 1];
+        curEl.textContent = latest.xp.toFixed(1);
+        if (latest.isPlacement) {
+          diffEl.textContent = '前回比: 初回計測';
+          diffEl.className = 'text-[11px] font-bold mt-1 text-spla-amber tabular-nums';
+          return;
+        }
+        const diff = records.length >= 2 ? latest.xp - records[records.length - 2].xp : latest.diff;
+        if (typeof diff === 'number' && !isNaN(diff)) {
+          diffEl.textContent = `前回比: ${diff > 0 ? '+' : ''}${diff.toFixed(1)}`;
+          diffEl.className = `text-[11px] font-bold mt-1 tabular-nums ${diff > 0 ? 'text-spla-lime' : diff < 0 ? 'text-spla-pink' : 'text-slate-400'}`;
+        } else {
+          diffEl.textContent = '前回比: ---';
+          diffEl.className = 'text-[11px] font-bold mt-1 text-slate-500 tabular-nums';
+        }
+      }
+
+      function renderDraftIndicators() {
+        const season = getCurrentSeason();
+        RULE_KEYS.forEach(k => {
+          const dot = document.getElementById(`draft-dot-${k}`);
+          if (dot) dot.classList.toggle('hidden', !season.drafts[k]);
+        });
+
+        const banner = document.getElementById('draftBanner');
+        const draft = season.drafts[currentRule];
+        if (!draft) {
+          banner.classList.add('hidden');
+          return;
+        }
+        const arr = Array.isArray(draft.matches) ? draft.matches : [null, null, null, null, null];
+        const marks = arr.slice(0, 5).map(m => (m === 'W' ? '○' : m === 'L' ? '×' : '－')).join(' ');
+        const wins = arr.filter(m => m === 'W').length;
+        const losses = arr.filter(m => m === 'L').length;
+        const weapon = draft.weaponSelect === '__other__' ? (draft.weaponCustom || '未入力') : (draft.weaponSelect || '未入力');
+        document.getElementById('draftDateLabel').textContent = formatFullDate(draft.date);
+        document.getElementById('draftMatchesLabel').textContent = `${marks} / ${wins}勝${losses}敗`;
+        document.getElementById('draftWeaponLabel').textContent = `ブキ: ${weapon}${draft.memo ? ` ・ ${draft.memo}` : ''}`;
+        banner.classList.remove('hidden');
+      }
+
+      function renderChart(allRecords) {
+        const overlay = document.getElementById('emptyChartOverlay');
+        if (allRecords.length === 0) {
+          overlay.classList.remove('hidden');
+          if (chartInstance) {
+            chartInstance.destroy();
+            chartInstance = null;
+          }
+          return;
+        }
+        overlay.classList.add('hidden');
+
+        let displayRecords = allRecords;
+        if (currentRange === '10') displayRecords = allRecords.slice(-10);
+        if (currentRange === '20') displayRecords = allRecords.slice(-20);
+
+        const rule = RULES[currentRule];
+        const labels = displayRecords.map(r => formatShortDate(r.date));
+        const values = displayRecords.map(r => r.xp);
+        const seasonPeak = getSeasonPeakValue(currentRule);
+        const allTimePeak = toNumOrNull(appState.allTimeBest?.[currentRule]);
+        const showAllTime = Boolean(appState.showAllTimeLine) && allTimePeak !== null;
+
+        const allY = [...values];
+        if (seasonPeak !== null) allY.push(seasonPeak);
+        if (showAllTime) allY.push(allTimePeak);
+        const minVal = Math.min(...allY);
+        const maxVal = Math.max(...allY);
+        const pad = Math.max(20, (maxVal - minVal) * 0.22);
+
+        const ctx = document.getElementById('xpChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+
+        chartInstance = new Chart(ctx, {
+          type: 'line',
+          plugins: [peakLinesPlugin],
+          data: {
+            labels,
+            datasets: [{
+              label: `${rule.name} XP`,
+              data: values,
+              borderColor: rule.color,
+              backgroundColor: rule.rgba,
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.2,
+              pointBackgroundColor: displayRecords.map(r => (r.isPlacement ? '#fbbf24' : '#0f172a')),
+              pointBorderColor: displayRecords.map(r => (r.isPlacement ? '#fbbf24' : rule.color)),
+              pointBorderWidth: 2,
+              pointRadius: displayRecords.map(r => (r.isPlacement ? 5.5 : 4)),
+              pointHoverRadius: 7
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              peakLines: { seasonPeak, allTimePeak, showAllTime },
+              tooltip: {
+                enabled: appState.showChartTooltip !== false,
+                backgroundColor: 'rgba(15, 23, 42, 0.96)',
+                titleColor: '#94a3b8',
+                bodyColor: '#f8fafc',
+                borderColor: rule.color,
+                borderWidth: 1,
+                padding: 10,
+                cornerRadius: 10,
+                displayColors: false,
+                callbacks: {
+                  title: (items) => formatFullDate(displayRecords[items[0].dataIndex].date),
+                  label: (item) => {
+                    const rec = displayRecords[item.dataIndex];
+                    const lines = [`XP: ${rec.xp.toFixed(1)}${rec.isPlacement ? '（計測）' : ''}`];
+                    const meta = formatMatchesMeta(rec.matches);
+                    if (meta) lines.push(`戦績: ${meta.marks} (${meta.label})`);
+                    if (rec.weapon) lines.push(`ブキ: ${rec.weapon}`);
+                    if (rec.memo) lines.push(`メモ: ${rec.memo}`);
+                    return lines;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(51, 65, 85, 0.4)', drawTicks: false },
+                ticks: { color: '#94a3b8', font: { size: 10 }, maxRotation: 0, autoSkipPadding: 14 }
+              },
+              y: {
+                min: Math.floor((minVal - pad) / 10) * 10,
+                max: Math.ceil((maxVal + pad) / 10) * 10,
+                grid: { color: 'rgba(51, 65, 85, 0.4)', drawTicks: false },
+                ticks: { color: '#94a3b8', font: { size: 10 } }
+              }
+            }
+          }
+        });
+      }
+
+      function renderHistory(records) {
+        const container = document.getElementById('historyList');
+        container.innerHTML = '';
+        if (records.length === 0) {
+          container.innerHTML = '<div class="text-center py-8 text-xs text-slate-500 bg-spla-card/50 rounded-2xl border border-dashed border-spla-border">履歴はまだありません</div>';
+          return;
+        }
+
+        for (let i = records.length - 1; i >= 0; i--) {
+          const rec = records[i];
+          const prev = i > 0 ? records[i - 1] : null;
+          let diffHtml = '<span class="text-[11px] font-bold text-slate-500">初回</span>';
+          if (rec.isPlacement) {
+            diffHtml = '<span class="px-2 py-0.5 rounded-lg border border-spla-amber/40 bg-spla-amber/15 text-spla-amber text-[10px] font-black">計測</span>';
+          } else {
+            const d = prev ? rec.xp - prev.xp : rec.diff;
+            if (typeof d === 'number' && !isNaN(d)) {
+              if (d > 0) diffHtml = `<span class="text-xs font-black text-spla-lime tabular-nums">▲ +${d.toFixed(1)}</span>`;
+              else if (d < 0) diffHtml = `<span class="text-xs font-black text-spla-pink tabular-nums">▼ ${d.toFixed(1)}</span>`;
+              else diffHtml = '<span class="text-xs font-bold text-slate-400 tabular-nums">±0.0</span>';
+            }
+          }
+
+          const meta = formatMatchesMeta(rec.matches);
+          const matchBadge = meta
+            ? `<span class="px-2 py-0.5 rounded-lg border text-[11px] font-bold ${meta.wins >= meta.losses ? 'bg-spla-lime/15 border-spla-lime/40 text-spla-lime' : 'bg-spla-pink/15 border-spla-pink/40 text-spla-pink'}">${meta.marks} ${meta.label}</span>`
+            : '';
+
+          const card = document.createElement('div');
+          card.className = 'bg-spla-card border border-spla-border rounded-2xl p-3.5 flex items-start justify-between gap-2';
+          card.innerHTML = `
+            <div class="min-w-0 flex-1 space-y-1.5">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="text-lg font-black text-white tabular-nums">${rec.xp.toFixed(1)}</span>
+                ${diffHtml}
+                ${matchBadge}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-[11px] text-slate-400">
+                <span>${formatFullDate(rec.date)}</span>
+                ${rec.weapon ? `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-200 font-bold">${escapeHtml(rec.weapon)}</span>` : ''}
+              </div>
+              ${rec.memo ? `<p class="text-xs text-slate-300 break-words">${escapeHtml(rec.memo)}</p>` : ''}
+            </div>
+            <div class="flex items-center shrink-0">
+              <button type="button" data-action="edit" data-id="${escapeHtml(rec.id)}" class="p-2.5 rounded-xl text-slate-400 hover:text-spla-cyan hover:bg-cyan-950/40 active:scale-95 transition" aria-label="編集">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+                </svg>
+              </button>
+            </div>
+          `;
+          container.appendChild(card);
+        }
+      }
+
+      // ==========================================
+      // 記録モーダル操作（新規・編集・途中保存）
+      // ==========================================
+      function renderMatchButtons() {
+        const container = document.getElementById('matchButtonsContainer');
+        container.innerHTML = '';
+        currentMatches.forEach((state, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.matchIdx = String(idx);
+          if (state === 'W') {
+            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-lime bg-spla-lime/20 text-spla-lime font-black text-base active:scale-95 transition';
+            btn.textContent = '○';
+          } else if (state === 'L') {
+            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-pink bg-spla-pink/20 text-spla-pink font-black text-base active:scale-95 transition';
+            btn.textContent = '×';
+          } else {
+            btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-border bg-slate-800/70 text-slate-400 font-bold text-sm active:scale-95 transition';
+            btn.textContent = '－';
+          }
+          container.appendChild(btn);
+        });
+
+        const wins = currentMatches.filter(m => m === 'W').length;
+        const losses = currentMatches.filter(m => m === 'L').length;
+        const badge = document.getElementById('matchSummaryBadge');
+        if (wins + losses === 0) {
+          badge.textContent = '未選択';
+          badge.className = 'text-xs font-bold text-slate-400 tabular-nums';
+        } else {
+          badge.textContent = `${wins}勝 ${losses}敗`;
+          badge.className = `text-xs font-black tabular-nums ${wins >= losses ? 'text-spla-lime' : 'text-spla-pink'}`;
+        }
+      }
+
+      function setDiffSign(sign) {
+        currentDiffSign = sign === -1 ? -1 : 1;
+        const btn = document.getElementById('diffSignBtn');
+        if (currentDiffSign === 1) {
+          btn.textContent = '＋';
+          btn.className = 'shrink-0 w-10 h-11 rounded-xl bg-spla-lime/20 border border-spla-lime/50 text-spla-lime font-black text-lg flex items-center justify-center active:scale-95 transition';
+        } else {
+          btn.textContent = '－';
+          btn.className = 'shrink-0 w-10 h-11 rounded-xl bg-spla-pink/20 border border-spla-pink/50 text-spla-pink font-black text-lg flex items-center justify-center active:scale-95 transition';
+        }
+      }
+
+      function updatePlacementUI() {
+        const isPlace = document.getElementById('inputIsPlacement').checked;
+        const refRow = document.getElementById('prevXpRefRow');
+        const diffWrap = document.getElementById('diffInputWrapper');
+        const grid = document.getElementById('xpInputGrid');
+        const label = document.getElementById('endXpLabel');
+        const hint = document.getElementById('xpCalcHint');
+        const diffInput = document.getElementById('inputDiffAbs');
+        const signBtn = document.getElementById('diffSignBtn');
+
+        if (isPlace) {
+          refRow.classList.add('hidden');
+          diffWrap.classList.add('hidden');
+          grid.className = 'grid grid-cols-1 gap-2.5';
+          label.textContent = '計測結果XP (必須)';
+          diffInput.value = '';
+          hint.textContent = '※初回・計測として結果XPのみを入力します。';
+          return;
+        }
+        refRow.classList.remove('hidden');
+        diffWrap.classList.remove('hidden');
+        grid.className = 'grid grid-cols-2 gap-2.5';
+        label.textContent = '結果XP (必須)';
+        if (basePrevXp !== null) {
+          document.getElementById('prevXpRefText').textContent = basePrevXp.toFixed(1);
+          diffInput.disabled = false;
+          signBtn.disabled = false;
+          diffInput.classList.remove('opacity-40');
+          signBtn.classList.remove('opacity-40');
+          hint.textContent = '※XP増減を入力すると結果XPを自動計算します（直接入力でもOK）';
+        } else {
+          document.getElementById('prevXpRefText').textContent = 'なし（初回記録）';
+          diffInput.disabled = true;
+          signBtn.disabled = true;
+          diffInput.value = '';
+          diffInput.classList.add('opacity-40');
+          signBtn.classList.add('opacity-40');
+          hint.textContent = '※直前の記録がないため、結果XPを直接入力してください';
+        }
+      }
+
+      function recalcFromDiff() {
+        if (basePrevXp === null) return;
+        const abs = parseFloat(document.getElementById('inputDiffAbs').value);
+        if (!Number.isFinite(abs)) return;
+        document.getElementById('inputXp').value = (basePrevXp + currentDiffSign * abs).toFixed(1);
+      }
+
+      function recalcFromEndXp() {
+        if (basePrevXp === null) return;
+        const end = parseFloat(document.getElementById('inputXp').value);
+        if (!Number.isFinite(end)) return;
+        const diff = Math.round((end - basePrevXp) * 10) / 10;
+        setDiffSign(diff >= 0 ? 1 : -1);
+        document.getElementById('inputDiffAbs').value = Math.abs(diff).toFixed(1);
+      }
+
+      function setWeaponValue(name) {
+        const sel = document.getElementById('inputWeaponSelect');
+        const custom = document.getElementById('inputWeaponCustom');
+        const exists = Array.from(sel.options).some(o => o.value === name);
+        if (exists) {
+          sel.value = name;
+          custom.classList.add('hidden');
+          custom.value = '';
+        } else {
+          sel.value = '__other__';
+          custom.classList.remove('hidden');
+          custom.value = name || '';
+        }
+      }
+
+      function openAddModal() {
+        editingRecordId = null;
+        const season = getCurrentSeason();
+        const records = getSortedRecords(currentRule);
+        const last = records.length > 0 ? records[records.length - 1] : null;
+        basePrevXp = last ? last.xp : null;
+
+        document.getElementById('btnSubmitRecord').textContent = '保存する';
+        document.getElementById('btnSaveDraft').classList.remove('hidden');
+        document.getElementById('editDeleteSection').classList.add('hidden');
+
+        const draft = season.drafts[currentRule];
+        if (draft) {
+          document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} の記録を再開`;
+          document.getElementById('inputDate').value = normalizeDateStr(draft.date) || getTodayDateStr();
+          currentMatches = [0, 1, 2, 3, 4].map(i => (draft.matches?.[i] === 'W' || draft.matches?.[i] === 'L' ? draft.matches[i] : null));
+          document.getElementById('inputIsPlacement').checked = Boolean(draft.isPlacement);
+          setDiffSign(draft.diffSign === -1 ? -1 : 1);
+          document.getElementById('inputDiffAbs').value = draft.diffAbs || '';
+          document.getElementById('inputXp').value = draft.xp || '';
+          setWeaponValue(draft.weaponSelect === '__other__' ? draft.weaponCustom : (draft.weaponSelect || 'ラピッドブラスターデコ'));
+          document.getElementById('inputMemo').value = draft.memo || '';
+        } else {
+          document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} のXPを記録`;
+          document.getElementById('inputDate').value = getTodayDateStr();
+          currentMatches = [null, null, null, null, null];
+          document.getElementById('inputIsPlacement').checked = records.length === 0;
+          setDiffSign(1);
+          document.getElementById('inputDiffAbs').value = '';
+          document.getElementById('inputXp').value = '';
+          setWeaponValue(last?.weapon || 'ラピッドブラスターデコ');
+          document.getElementById('inputMemo').value = '';
+        }
+        renderMatchButtons();
+        updatePlacementUI();
+        document.getElementById('addModal').classList.remove('hidden');
+      }
+
+      function openEditModal(id) {
+        const records = getSortedRecords(currentRule);
+        const idx = records.findIndex(r => r.id === id);
+        if (idx === -1) return;
+        const target = records[idx];
+        basePrevXp = idx > 0 ? records[idx - 1].xp : null;
+        editingRecordId = id;
+
+        document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} の記録を編集`;
+        document.getElementById('btnSubmitRecord').textContent = '更新する';
+        document.getElementById('btnSaveDraft').classList.add('hidden');
+        document.getElementById('editDeleteSection').classList.remove('hidden');
+        document.getElementById('inputDate').value = normalizeDateStr(target.date) || getTodayDateStr();
+        currentMatches = [0, 1, 2, 3, 4].map(i => (target.matches?.[i] === 'W' || target.matches?.[i] === 'L' ? target.matches[i] : null));
+        document.getElementById('inputIsPlacement').checked = Boolean(target.isPlacement);
+        document.getElementById('inputXp').value = target.xp.toFixed(1);
+        if (!target.isPlacement && basePrevXp !== null) {
+          const d = Math.round((target.xp - basePrevXp) * 10) / 10;
+          setDiffSign(d >= 0 ? 1 : -1);
+          document.getElementById('inputDiffAbs').value = Math.abs(d).toFixed(1);
+        } else {
+          setDiffSign(1);
+          document.getElementById('inputDiffAbs').value = '';
+        }
+        setWeaponValue(target.weapon || 'ラピッドブラスターデコ');
+        document.getElementById('inputMemo').value = target.memo || '';
+        renderMatchButtons();
+        updatePlacementUI();
+        document.getElementById('addModal').classList.remove('hidden');
+      }
+
+      function closeAddModal() {
+        document.getElementById('addModal').classList.add('hidden');
+        editingRecordId = null;
+      }
+
+      function saveDraft() {
+        const season = getCurrentSeason();
+        const wSel = document.getElementById('inputWeaponSelect').value;
+        season.drafts[currentRule] = {
+          date: document.getElementById('inputDate').value || getTodayDateStr(),
+          isPlacement: document.getElementById('inputIsPlacement').checked,
+          matches: [...currentMatches],
+          diffSign: currentDiffSign,
+          diffAbs: document.getElementById('inputDiffAbs').value,
+          xp: document.getElementById('inputXp').value,
+          weaponSelect: wSel,
+          weaponCustom: wSel === '__other__' ? document.getElementById('inputWeaponCustom').value.trim() : '',
+          memo: document.getElementById('inputMemo').value.trim()
+        };
+        saveToStorage();
+        closeAddModal();
+        renderDraftIndicators();
+        showToast('途中保存しました');
+      }
+
+      function handleSaveRecord(e) {
+        e.preventDefault();
+        const season = getCurrentSeason();
+        const xpVal = toNumOrNull(document.getElementById('inputXp').value);
+        if (xpVal === null) {
+          showToast('正しいXPを入力してください');
+          return;
+        }
+        const isPlace = document.getElementById('inputIsPlacement').checked;
+        const wSel = document.getElementById('inputWeaponSelect').value;
+        const weapon = wSel === '__other__' ? document.getElementById('inputWeaponCustom').value.trim() : wSel;
+        const dateVal = normalizeDateStr(document.getElementById('inputDate').value) || getTodayDateStr();
+        const memo = document.getElementById('inputMemo').value.trim();
+        const played = currentMatches.filter(m => m === 'W' || m === 'L');
+        const diffAbsRaw = parseFloat(document.getElementById('inputDiffAbs').value);
+
+        let diffVal = null;
+        if (!isPlace) {
+          if (basePrevXp !== null) diffVal = Math.round((xpVal - basePrevXp) * 10) / 10;
+          else if (Number.isFinite(diffAbsRaw)) diffVal = Math.round(currentDiffSign * diffAbsRaw * 10) / 10;
+        }
+
+        const updatedMsgs = [];
+        const prevSeasonPeak = toNumOrNull(season.seasonPeaks?.[currentRule]);
+        if (prevSeasonPeak !== null && xpVal > prevSeasonPeak) {
+          season.seasonPeaks[currentRule] = xpVal;
+          updatedMsgs.push('今季最高XP更新');
+        }
+        const prevAllTime = toNumOrNull(appState.allTimeBest?.[currentRule]);
+        if (prevAllTime === null || xpVal > prevAllTime) {
+          appState.allTimeBest[currentRule] = xpVal;
+          if (prevAllTime !== null) updatedMsgs.push('歴代最高XP更新');
+        }
+
+        const payload = { date: dateVal, xp: xpVal, diff: diffVal, isPlacement: isPlace, matches: played, weapon, memo };
+        if (editingRecordId) {
+          const idx = season.data[currentRule].findIndex(r => r.id === editingRecordId);
+          if (idx !== -1) {
+            season.data[currentRule][idx] = { ...season.data[currentRule][idx], ...payload };
+          }
+        } else {
+          season.data[currentRule].push({ id: generateId('rec'), ...payload });
+          season.drafts[currentRule] = null;
+        }
+
+        saveToStorage();
+        closeAddModal();
+        renderAll();
+        showToast(updatedMsgs.length > 0 ? `${updatedMsgs.join('＆')}！` : (editingRecordId ? '記録を更新しました' : 'XPを記録しました'));
+      }
+
+      // ==========================================
+      // 最高XP編集モーダル
+      // ==========================================
+      function openPeakModal(mode) {
+        peakModalMode = mode;
+        const isSeason = mode === 'season';
+        document.getElementById('peakModalTitle').textContent = isSeason ? '今シーズンの最高XPを編集' : '歴代最高XPを編集';
+        document.getElementById('peakModalDesc').textContent = isSeason
+          ? `${getCurrentSeason().name} / ${RULES[currentRule].name} の最高XPです。記録中に超えると自動で上書きされます。`
+          : `${RULES[currentRule].name} の全シーズン共通の自己ベストXPです。`;
+        const currentVal = isSeason ? getSeasonPeakValue(currentRule) : toNumOrNull(appState.allTimeBest?.[currentRule]);
+        document.getElementById('inputPeakValue').value = currentVal !== null ? currentVal.toFixed(1) : '';
+        document.getElementById('peakModal').classList.remove('hidden');
+      }
+
+      function closePeakModal() {
+        document.getElementById('peakModal').classList.add('hidden');
+      }
+
+      // ==========================================
+      // シーズン作成・編集モーダル
+      // ==========================================
+      function parseSeasonName(name) {
+        const m = String(name || '').match(/^(\d{4})(春|夏|秋|冬)$/);
+        if (m) return { year: m[1], term: m[2] };
+        return { year: String(new Date().getFullYear()), term: '冬' };
+      }
+
+      function updateSeasonPreview() {
+        const y = document.getElementById('seasonYearInput').value.trim();
+        const t = document.getElementById('seasonTermSelect').value;
+        const previewName = `${y}${t}`;
+        document.getElementById('seasonNamePreview').textContent = previewName || '---';
+        const curId = seasonModalMode === 'edit' ? getCurrentSeason().id : null;
+        const dup = appState.seasons.some(s => s.name === previewName && s.id !== curId);
+        document.getElementById('seasonDuplicateWarning').classList.toggle('hidden', !dup);
+        return { previewName, dup };
+      }
+
+      function openSeasonModal(mode) {
+        seasonModalMode = mode;
+        if (mode === 'edit') {
+          const parsed = parseSeasonName(getCurrentSeason().name);
+          document.getElementById('seasonModalTitle').textContent = 'シーズン名を編集';
+          document.getElementById('seasonPreviewLabel').textContent = '変更後のシーズン名';
+          document.getElementById('btnSubmitSeasonModal').textContent = '更新する';
+          document.getElementById('seasonYearInput').value = parsed.year;
+          document.getElementById('seasonTermSelect').value = parsed.term;
+        } else {
+          document.getElementById('seasonModalTitle').textContent = '新規シーズンを追加';
+          document.getElementById('seasonPreviewLabel').textContent = '作成されるシーズン名';
+          document.getElementById('btnSubmitSeasonModal').textContent = '作成する';
+          document.getElementById('seasonYearInput').value = String(new Date().getFullYear());
+          document.getElementById('seasonTermSelect').value = '春';
+        }
+        updateSeasonPreview();
+        document.getElementById('seasonModal').classList.remove('hidden');
+      }
+
+      function closeSeasonModal() {
+        document.getElementById('seasonModal').classList.add('hidden');
+      }
+
+      // ==========================================
+      // 設定・バックアップ・復元
+      // ==========================================
+      function openSettingsModal() {
+        document.getElementById('settingsCurrentSeasonName').textContent = getCurrentSeason().name;
+        document.getElementById('importErrorDetail').classList.add('hidden');
+        document.getElementById('settingsModal').classList.remove('hidden');
+      }
+
+      function closeSettingsModal() {
+        document.getElementById('settingsModal').classList.add('hidden');
+      }
+
+      function showImportError(msg) {
+        const el = document.getElementById('importErrorDetail');
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        showToast(msg);
+      }
+
+      function applyImportedJsonText(rawText) {
+        const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
+        if (!cleaned) {
+          showImportError('読み込み失敗: JSONが空です');
+          return false;
+        }
+        let parsed;
+        try {
+          parsed = JSON.parse(cleaned);
+        } catch (err) {
+          showImportError(`読み込み失敗: JSON形式が不正です（${err.message}）`);
+          return false;
+        }
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+          showImportError('読み込み失敗: オブジェクト形式ではありません');
+          return false;
+        }
+        if (Array.isArray(parsed.seasons) && parsed.seasons.length > 0) {
+          appState = buildStateFromV2(parsed);
+          saveToStorage();
+          renderAll();
+          closeSettingsModal();
+          showToast(`v2データを復元しました（${appState.seasons.length}シーズン）`);
+          return true;
+        }
+        if (RULE_KEYS.some(k => k in parsed)) {
+          const s = createSeason('インポート（過去記録）');
+          s.data = normalizeRuleData(parsed);
+          appState.seasons.push(s);
+          appState.activeSeasonId = s.id;
+          saveToStorage();
+          renderAll();
+          closeSettingsModal();
+          showToast('旧形式(v1)データを新規シーズンとして復元しました');
+          return true;
+        }
+        showImportError('読み込み失敗: seasons または area 等の項目が見つかりません');
+        return false;
+      }
+
+      function requestResetAll() {
+        openConfirm('全データを初期化', 'すべてのシーズン・記録・最高XP・途中保存を削除して初期状態に戻します。', () => {
+          try {
+            localStorage.removeItem(STORAGE_KEY_V2);
+            localStorage.removeItem(LEGACY_DATA_KEY_V1);
+            localStorage.removeItem(LEGACY_DRAFTS_KEY_V1);
+          } catch (_) {}
+          appState = createDefaultState();
+          saveToStorage();
+          renderAll();
+          closeSettingsModal();
+          showToast('全データを初期化しました');
+        });
+      }
+
+      // ==========================================
+      // 確認ダイアログ・トースト・日付整形
+      // ==========================================
+      function openConfirm(title, msg, onOk) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = msg;
+        confirmCallback = onOk;
+        document.getElementById('confirmDialog').classList.remove('hidden');
+      }
+
+      function closeConfirm() {
+        document.getElementById('confirmDialog').classList.add('hidden');
+        confirmCallback = null;
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('opacity-0');
+        el.classList.add('opacity-100');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.remove('opacity-100');
+          el.classList.add('opacity-0');
+        }, 2600);
+      }
+
+      function formatShortDate(iso) {
+        const parts = normalizeDateStr(iso).split('-');
+        return parts.length === 3 ? `${parseInt(parts[1], 10)}/${parseInt(parts[2], 10)}` : iso;
+      }
+
+      function formatFullDate(iso) {
+        const parts = normalizeDateStr(iso).split('-');
+        return parts.length === 3 ? `${parts[0]}/${parts[1]}/${parts[2]}` : iso;
+      }
+
+      function escapeHtml(str) {
+        return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      // ==========================================
+      // イベントリスナー登録（DOMContentLoaded）
+      // ==========================================
+      document.addEventListener('DOMContentLoaded', () => {
+        loadFromStorage();
+        renderAll();
+
+        // ヘッダー・シーズン操作
+        document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+        document.getElementById('seasonSelect').addEventListener('change', (e) => {
+          appState.activeSeasonId = e.target.value;
+          saveToStorage();
+          renderAll();
+        });
+        document.getElementById('btnNewSeason').addEventListener('click', () => openSeasonModal('create'));
+        document.getElementById('btnEditSeason').addEventListener('click', () => openSeasonModal('edit'));
+
+        // シーズンモーダル
+        document.getElementById('btnCloseSeasonModal').addEventListener('click', closeSeasonModal);
+        document.getElementById('btnCancelSeasonModal').addEventListener('click', closeSeasonModal);
+        document.getElementById('seasonYearInput').addEventListener('input', updateSeasonPreview);
+        document.getElementById('seasonTermSelect').addEventListener('change', updateSeasonPreview);
+        document.getElementById('seasonForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const { previewName, dup } = updateSeasonPreview();
+          if (!previewName || dup) {
+            showToast(dup ? '同じ名前のシーズンがすでに存在します' : '正しい年を入力してください');
+            return;
+          }
+          if (seasonModalMode === 'edit') {
+            getCurrentSeason().name = previewName;
+            showToast(`シーズン名を「${previewName}」に更新しました`);
+          } else {
+            const s = createSeason(previewName);
+            appState.seasons.push(s);
+            appState.activeSeasonId = s.id;
+            showToast(`「${previewName}」を作成しました`);
+          }
+          saveToStorage();
+          closeSeasonModal();
+          renderAll();
+        });
+
+        // 最高XPカード・モーダル
+        document.getElementById('btnEditSeasonPeak').addEventListener('click', () => openPeakModal('season'));
+        document.getElementById('btnEditAllTimeBest').addEventListener('click', () => openPeakModal('allTime'));
+        document.getElementById('btnClosePeakModal').addEventListener('click', closePeakModal);
+        document.getElementById('peakForm').addEventListener('submit', (e) => {
+          e.preventDefault();
+          const v = toNumOrNull(document.getElementById('inputPeakValue').value);
+          if (v === null) return showToast('正しい数値を入力してください');
+          if (peakModalMode === 'season') getCurrentSeason().seasonPeaks[currentRule] = v;
+          else appState.allTimeBest[currentRule] = v;
+          saveToStorage();
+          closePeakModal();
+          renderAll();
+          showToast('最高XPを更新しました');
+        });
+        document.getElementById('btnResetPeakAuto').addEventListener('click', () => {
+          if (peakModalMode === 'season') getCurrentSeason().seasonPeaks[currentRule] = null;
+          else appState.allTimeBest[currentRule] = getAllTimeRecordMax(currentRule);
+          saveToStorage();
+          closePeakModal();
+          renderAll();
+          showToast('記録の最大値にリセットしました');
+        });
+        document.getElementById('toggleAllTimeOnChart').addEventListener('change', (e) => {
+          appState.showAllTimeLine = e.target.checked;
+          saveToStorage();
+          renderChart(getSortedRecords(currentRule));
+        });
+
+        // 下書きバナー
+        document.getElementById('btnResumeDraft').addEventListener('click', openAddModal);
+        document.getElementById('btnDiscardDraft').addEventListener('click', () => {
+          openConfirm('途中保存を破棄', `${RULES[currentRule].name}の途中保存を破棄しますか？`, () => {
+            getCurrentSeason().drafts[currentRule] = null;
+            saveToStorage();
+            renderDraftIndicators();
+            showToast('途中保存を破棄しました');
+          });
+        });
+
+        // グラフ操作・外側タップでツールチップ即消去
+        document.getElementById('btnToggleTooltip').addEventListener('click', () => {
+          appState.showChartTooltip = !appState.showChartTooltip;
+          saveToStorage();
+          renderTooltipToggleUI();
+          renderChart(getSortedRecords(currentRule));
+          showToast(appState.showChartTooltip ? 'グラフ詳細ポップアップをONにしました' : 'グラフ詳細ポップアップをOFFにしました');
+        });
+        document.querySelectorAll('.range-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentRange = btn.dataset.range;
+            renderRangeButtons();
+            renderChart(getSortedRecords(currentRule));
+          });
+        });
+        document.addEventListener('click', (e) => {
+          if (chartInstance && !e.target.closest('#chartWrapper')) {
+            chartInstance.setActiveElements([]);
+            if (chartInstance.tooltip) chartInstance.tooltip.setActiveElements([], { x: 0, y: 0 });
+            chartInstance.update('none');
+          }
+        });
+
+        // 履歴カード編集（削除は編集モーダル内に移動済み）
+        document.getElementById('historyList').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-action="edit"]');
+          if (!btn) return;
+          openEditModal(btn.dataset.id);
+        });
+
+        // 編集モーダル内の削除ボタン（確認ダイアログあり）
+        document.getElementById('btnDeleteRecordInModal').addEventListener('click', () => {
+          if (!editingRecordId) return;
+          const targetId = editingRecordId;
+          const season = getCurrentSeason();
+          const target = (season.data[currentRule] || []).find(r => r.id === targetId);
+          const detail = target ? `「${formatFullDate(target.date)} / XP ${target.xp.toFixed(1)}」` : 'この記録';
+          openConfirm('記録を削除', `${detail}を削除しますか？元に戻せません。`, () => {
+            season.data[currentRule] = season.data[currentRule].filter(r => r.id !== targetId);
+            saveToStorage();
+            closeAddModal();
+            renderAll();
+            showToast('記録を削除しました');
+          });
+        });
+
+        // 上部ルールタブ
+        document.querySelectorAll('.rule-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            currentRule = btn.dataset.rule;
+            renderAll();
+          });
+        });
+
+        // 記録追加・編集モーダル
+        document.getElementById('btnOpenAddModal').addEventListener('click', openAddModal);
+        document.getElementById('btnCloseAddModal').addEventListener('click', closeAddModal);
+        document.getElementById('inputIsPlacement').addEventListener('change', updatePlacementUI);
+        document.getElementById('diffSignBtn').addEventListener('click', () => {
+          setDiffSign(currentDiffSign * -1);
+          recalcFromDiff();
+        });
+        document.getElementById('inputDiffAbs').addEventListener('input', recalcFromDiff);
+        document.getElementById('inputXp').addEventListener('input', recalcFromEndXp);
+        document.getElementById('inputWeaponSelect').addEventListener('change', (e) => {
+          document.getElementById('inputWeaponCustom').classList.toggle('hidden', e.target.value !== '__other__');
+        });
+        document.getElementById('matchButtonsContainer').addEventListener('click', (e) => {
+          const btn = e.target.closest('button[data-match-idx]');
+          if (!btn) return;
+          const idx = parseInt(btn.dataset.matchIdx, 10);
+          const cur = currentMatches[idx];
+          currentMatches[idx] = cur === null ? 'W' : cur === 'W' ? 'L' : null;
+          renderMatchButtons();
+        });
+        document.getElementById('btnSaveDraft').addEventListener('click', saveDraft);
+        document.getElementById('xpForm').addEventListener('submit', handleSaveRecord);
+
+        // 設定モーダル
+        document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
+        document.getElementById('btnSettingsEditSeason').addEventListener('click', () => {
+          closeSettingsModal();
+          openSeasonModal('edit');
+        });
+        document.getElementById('btnSettingsDeleteSeason').addEventListener('click', () => {
+          if (appState.seasons.length <= 1) {
+            showToast('最後の1シーズンは削除できません');
+            return;
+          }
+          const target = getCurrentSeason();
+          openConfirm('シーズンを削除', `「${target.name}」と中の全記録を削除しますか？`, () => {
+            appState.seasons = appState.seasons.filter(s => s.id !== target.id);
+            appState.activeSeasonId = appState.seasons[0].id;
+            saveToStorage();
+            closeSettingsModal();
+            renderAll();
+            showToast(`「${target.name}」を削除しました`);
+          });
+        });
+        document.getElementById('btnExportJson').addEventListener('click', () => {
+          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `spla3-xp-backup-${getTodayDateStr()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          showToast('JSONファイルを保存しました');
+        });
+        document.getElementById('btnCopyJson').addEventListener('click', () => {
+          const ta = document.createElement('textarea');
+          ta.value = JSON.stringify(appState, null, 2);
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            showToast(document.execCommand('copy') ? 'JSONデータをコピーしました' : 'コピーに失敗しました');
+          } catch (_) {
+            showToast('コピーに失敗しました');
+          }
+          document.body.removeChild(ta);
+        });
+        document.getElementById('inputImportFile').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = (ev) => applyImportedJsonText(String(ev.target?.result || ''));
+          reader.onerror = () => showImportError('ファイルの読み取りに失敗しました');
+          reader.readAsText(file, 'utf-8');
+          e.target.value = '';
+        });
+        document.getElementById('btnImportText').addEventListener('click', () => {
+          const ta = document.getElementById('pasteJsonTextarea');
+          if (applyImportedJsonText(ta.value)) ta.value = '';
+        });
+        document.getElementById('btnSettingsResetAll').addEventListener('click', requestResetAll);
+
+        // 確認ダイアログ
+        document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
+        document.getElementById('btnConfirmOk').addEventListener('click', () => {
+          if (confirmCallback) confirmCallback();
+          closeConfirm();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

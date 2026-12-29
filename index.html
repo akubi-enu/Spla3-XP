@@ -390,7 +390,7 @@
           <input type="checkbox" id="inputIsPlacement" class="w-5 h-5 accent-[#a3e635] rounded cursor-pointer">
         </label>
 
-        <!-- 1セット（最大5試合）○×＆2ステージ選択 -->
+        <!-- 1セット（最大5試合）○×＆試合ごとのステージ選択（ステ①/ステ②/未） -->
         <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-slate-300">1セット勝敗（最大5試合）</label>
@@ -417,11 +417,11 @@
             </div>
           </div>
 
-          <!-- 5試合：○× -->
+          <!-- 5試合：上段○×、下段ステ①/ステ②/未 -->
           <div class="grid grid-cols-5 gap-1.5" id="matchButtonsContainer"></div>
 
           <div class="flex items-center justify-between text-[10px] text-slate-500">
-            <span>○×：－→○→×</span>
+            <span>上段：－→○→× ／ 下段：未→ステ①→ステ②</span>
             <button type="button" id="btnClearStages" class="font-bold text-slate-400 hover:text-spla-cyan">ステクリア</button>
           </div>
         </div>
@@ -833,6 +833,7 @@
       let editingRecordId = null;
       let basePrevXp = null;
       let currentMatches = [null, null, null, null, null];
+      let currentMatchStages = [0, 0, 0, 0, 0]; // 0:未, 1:ステ①, 2:ステ②
       let currentDiffSign = 1;
       let seasonModalMode = 'create';
       let peakModalMode = 'season';
@@ -955,6 +956,13 @@
         return unique.slice(0, 2);
       }
 
+      function normalizeMatchStages(rawArr) {
+        return [0, 1, 2, 3, 4].map(i => {
+          const v = Number(rawArr?.[i]);
+          return v === 1 || v === 2 ? v : 0;
+        });
+      }
+
       function normalizeRecord(raw) {
         if (!raw || typeof raw !== 'object') return null;
         const xp = toNumOrNull(raw.xp);
@@ -963,6 +971,9 @@
         const matches = Array.isArray(raw.matches)
           ? raw.matches.filter(m => m === 'W' || m === 'L').slice(0, 5)
           : [];
+        const matchStages = Array.isArray(raw.matchStages)
+          ? normalizeMatchStages(raw.matchStages)
+          : [0, 0, 0, 0, 0];
         return {
           id: raw.id ? String(raw.id) : generateId('rec'),
           date: normalizeDateStr(raw.date) || getTodayDateStr(),
@@ -970,6 +981,7 @@
           diff: toNumOrNull(raw.diff),
           isPlacement: Boolean(raw.isPlacement),
           matches,
+          matchStages,
           stages: normalizeStages(raw.stages),
           weapon: raw.weapon ? String(raw.weapon) : '',
           memo
@@ -1117,7 +1129,7 @@
           sel.innerHTML = '';
           const defOpt = document.createElement('option');
           defOpt.value = '';
-          defOpt.textContent = idx === 0 ? 'ステージ1（未選択）' : 'ステージ2（未選択）';
+          defOpt.textContent = idx === 0 ? 'ステ①（未選択）' : 'ステ②（未選択）';
           sel.appendChild(defOpt);
           STAGES.forEach(name => {
             const opt = document.createElement('option');
@@ -1306,16 +1318,38 @@
         records.forEach(r => {
           const stList = normalizeStages(r.stages);
           if (stList.length === 0) return;
-          const meta = formatMatchesMeta(r.matches);
-          const w = meta ? meta.wins : 0;
-          const l = meta ? meta.losses : 0;
-          stList.forEach(st => {
-            const cur = map.get(st) || { name: st, wins: 0, losses: 0, sets: 0 };
-            cur.wins += w;
-            cur.losses += l;
-            cur.sets += 1;
-            map.set(st, cur);
-          });
+
+          const ms = normalizeMatchStages(r.matchStages);
+          const hasPerMatch = ms.some(v => v === 1 || v === 2);
+
+          if (hasPerMatch && Array.isArray(r.matches)) {
+            const seenInSet = new Set();
+            r.matches.forEach((res, i) => {
+              if (res !== 'W' && res !== 'L') return;
+              const slot = ms[i];
+              const stName = slot === 1 ? stList[0] : slot === 2 ? stList[1] : null;
+              if (!stName) return;
+              const cur = map.get(stName) || { name: stName, wins: 0, losses: 0, sets: 0 };
+              if (res === 'W') cur.wins += 1;
+              else cur.losses += 1;
+              if (!seenInSet.has(stName)) {
+                cur.sets += 1;
+                seenInSet.add(stName);
+              }
+              map.set(stName, cur);
+            });
+          } else {
+            const meta = formatMatchesMeta(r.matches);
+            const w = meta ? meta.wins : 0;
+            const l = meta ? meta.losses : 0;
+            stList.forEach(st => {
+              const cur = map.get(st) || { name: st, wins: 0, losses: 0, sets: 0 };
+              cur.wins += w;
+              cur.losses += l;
+              cur.sets += 1;
+              map.set(st, cur);
+            });
+          }
         });
 
         const list = Array.from(map.values()).map(item => {
@@ -1556,7 +1590,11 @@
       function renderMatchButtons() {
         const container = document.getElementById('matchButtonsContainer');
         container.innerHTML = '';
+
         currentMatches.forEach((state, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'flex flex-col gap-1';
+
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.matchIdx = String(idx);
@@ -1570,7 +1608,25 @@
             btn.className = 'match-toggle-btn h-11 rounded-xl border border-spla-border bg-slate-800/70 text-slate-400 font-bold text-sm active:scale-95 transition';
             btn.textContent = '－';
           }
-          container.appendChild(btn);
+
+          const stBtn = document.createElement('button');
+          stBtn.type = 'button';
+          stBtn.dataset.stageSlotIdx = String(idx);
+          const slotVal = currentMatchStages[idx];
+          if (slotVal === 1) {
+            stBtn.className = 'h-6 rounded-lg border border-spla-cyan/60 bg-spla-cyan/20 text-spla-cyan font-black text-[10px] active:scale-95 transition';
+            stBtn.textContent = 'ステ①';
+          } else if (slotVal === 2) {
+            stBtn.className = 'h-6 rounded-lg border border-spla-amber/60 bg-spla-amber/20 text-spla-amber font-black text-[10px] active:scale-95 transition';
+            stBtn.textContent = 'ステ②';
+          } else {
+            stBtn.className = 'h-6 rounded-lg border border-spla-border bg-slate-800/60 text-slate-500 font-bold text-[10px] active:scale-95 transition';
+            stBtn.textContent = '未';
+          }
+
+          wrap.appendChild(btn);
+          wrap.appendChild(stBtn);
+          container.appendChild(wrap);
         });
 
         const wins = currentMatches.filter(m => m === 'W').length;
@@ -1694,9 +1750,10 @@
         const memo = document.getElementById('inputMemo').value;
         const stages = getSelectedStages();
         const hasMatches = currentMatches.some(m => m === 'W' || m === 'L');
+        const hasMatchStages = currentMatchStages.some(v => v === 1 || v === 2);
         const prevDraft = season.drafts[currentRule];
 
-        if (!isCarryOver && !hasMatches && !diffAbs && !xp && !memo.trim() && !wCustom && stages.length === 0) {
+        if (!isCarryOver && !hasMatches && !hasMatchStages && !diffAbs && !xp && !memo.trim() && !wCustom && stages.length === 0) {
           return;
         }
 
@@ -1704,6 +1761,7 @@
           date: document.getElementById('inputDate').value || getTodayDateStr(),
           isPlacement: document.getElementById('inputIsPlacement').checked,
           matches: [...currentMatches],
+          matchStages: [...currentMatchStages],
           stages,
           diffSign: currentDiffSign,
           diffAbs,
@@ -1736,6 +1794,7 @@
             : `${RULES[currentRule].name} の記録を再開`;
           document.getElementById('inputDate').value = normalizeDateStr(draft.date) || getTodayDateStr();
           currentMatches = [0, 1, 2, 3, 4].map(i => (draft.matches?.[i] === 'W' || draft.matches?.[i] === 'L' ? draft.matches[i] : null));
+          currentMatchStages = normalizeMatchStages(draft.matchStages);
           setSelectedStages(draft.stages || []);
           document.getElementById('inputIsPlacement').checked = Boolean(draft.isPlacement);
           setDiffSign(draft.diffSign === -1 ? -1 : 1);
@@ -1747,6 +1806,7 @@
           document.getElementById('modalTitleText').textContent = `${RULES[currentRule].name} のXPを記録`;
           document.getElementById('inputDate').value = getTodayDateStr();
           currentMatches = [null, null, null, null, null];
+          currentMatchStages = [0, 0, 0, 0, 0];
           setSelectedStages([]);
           document.getElementById('inputIsPlacement').checked = records.length === 0;
           setDiffSign(1);
@@ -1778,6 +1838,7 @@
         document.getElementById('autoSaveBadge').classList.add('hidden');
         document.getElementById('inputDate').value = normalizeDateStr(target.date) || getTodayDateStr();
         currentMatches = [0, 1, 2, 3, 4].map(i => (target.matches?.[i] === 'W' || target.matches?.[i] === 'L' ? target.matches[i] : null));
+        currentMatchStages = normalizeMatchStages(target.matchStages);
         setSelectedStages(target.stages || []);
         document.getElementById('inputIsPlacement').checked = Boolean(target.isPlacement);
         document.getElementById('inputXp').value = target.xp.toFixed(1);
@@ -1824,7 +1885,17 @@
         const weapon = wSel === '__other__' ? document.getElementById('inputWeaponCustom').value.trim() : wSel;
         const dateVal = normalizeDateStr(document.getElementById('inputDate').value) || getTodayDateStr();
         const memo = document.getElementById('inputMemo').value.trim();
-        const played = currentMatches.filter(m => m === 'W' || m === 'L');
+
+        const played = [];
+        const playedStages = [];
+        currentMatches.forEach((m, i) => {
+          if (m === 'W' || m === 'L') {
+            played.push(m);
+            playedStages.push(currentMatchStages[i] || 0);
+          }
+        });
+        while (playedStages.length < 5) playedStages.push(0);
+
         const stages = getSelectedStages();
         const diffAbsRaw = parseFloat(document.getElementById('inputDiffAbs').value);
 
@@ -1846,7 +1917,7 @@
           if (prevAllTime !== null) updatedMsgs.push('歴代最高XP更新');
         }
 
-        const payload = { date: dateVal, xp: xpVal, diff: diffVal, isPlacement: isPlace, matches: played, stages, weapon, memo };
+        const payload = { date: dateVal, xp: xpVal, diff: diffVal, isPlacement: isPlace, matches: played, matchStages: playedStages, stages, weapon, memo };
         if (editingRecordId) {
           const idx = season.data[currentRule].findIndex(r => r.id === editingRecordId);
           if (idx !== -1) {
@@ -2217,6 +2288,8 @@
         document.getElementById('inputStage2').addEventListener('change', () => autoSaveDraft(false));
         document.getElementById('btnClearStages').addEventListener('click', () => {
           setSelectedStages([]);
+          currentMatchStages = [0, 0, 0, 0, 0];
+          renderMatchButtons();
           autoSaveDraft(false);
         });
         document.getElementById('inputWeaponSelect').addEventListener('change', (e) => {
@@ -2226,6 +2299,14 @@
         document.getElementById('inputWeaponCustom').addEventListener('input', () => autoSaveDraft(false));
         document.getElementById('inputMemo').addEventListener('input', () => autoSaveDraft(false));
         document.getElementById('matchButtonsContainer').addEventListener('click', (e) => {
+          const stBtn = e.target.closest('button[data-stage-slot-idx]');
+          if (stBtn) {
+            const idx = parseInt(stBtn.dataset.stageSlotIdx, 10);
+            currentMatchStages[idx] = (currentMatchStages[idx] + 1) % 3; // 0:未 -> 1:ステ① -> 2:ステ② -> 0
+            renderMatchButtons();
+            autoSaveDraft(false);
+            return;
+          }
           const btn = e.target.closest('button[data-match-idx]');
           if (!btn) return;
           const idx = parseInt(btn.dataset.matchIdx, 10);

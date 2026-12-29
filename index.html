@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Xマッチ奮闘記 | スプラ3</title>
+  <title>Xマッチ 備忘録 | スプラ3</title>
 
   <!-- PWA風メタタグ（Androidホーム画面追加用） -->
   <meta name="mobile-web-app-capable" content="yes">
@@ -54,21 +54,20 @@
       margin: 0;
     }
     input[type=number] { -moz-appearance: textfield; }
-    /* 画面下部の余白（Powered by Netlifyバッジと最後の履歴カードが重なりにくくするための余白） */
-    .pb-safe { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+    .pb-safe { padding-bottom: calc(5.25rem + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
   <!-- ヘッダー -->
-  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-spla-border px-4 py-3">
+  <header class="sticky top-0 z-30 bg-[#0f172a]/90 backdrop-blur-md border-b border-spla-border px-4 py-3">
     <div class="max-w-lg mx-auto flex items-center justify-between">
       <div class="flex items-center gap-2.5">
         <div class="w-8 h-8 rounded-xl bg-spla-lime text-slate-950 font-black text-lg flex items-center justify-center shadow-[0_0_12px_rgba(163,230,53,0.4)]">
           X
         </div>
         <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none text-white">Xマッチ奮闘記</h1>
+          <h1 class="text-base font-extrabold tracking-tight leading-none text-white">Xマッチ 備忘録</h1>
           <p class="text-[11px] text-slate-400 mt-0.5" id="headerRuleLabel">ガチエリアの記録</p>
         </div>
       </div>
@@ -80,33 +79,7 @@
     </div>
   </header>
 
-  <!-- ルール切り替えタブバー（ヘッダーのすぐ下に移動） -->
-  <nav class="sticky top-[57px] z-20 bg-[#0f172a]/95 backdrop-blur-md border-b border-spla-border px-3 py-2">
-    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1.5">
-      <button type="button" data-rule="area" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-area" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <span class="text-base leading-none mb-1">🟩</span>
-        エリア
-      </button>
-      <button type="button" data-rule="tower" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-tower" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <span class="text-base leading-none mb-1">🗼</span>
-        ヤグラ
-      </button>
-      <button type="button" data-rule="rainmaker" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-rainmaker" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <span class="text-base leading-none mb-1">🐟</span>
-        ホコ
-      </button>
-      <button type="button" data-rule="clam" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
-        <span id="draft-dot-clam" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
-        <span class="text-base leading-none mb-1">🐚</span>
-        アサリ
-      </button>
-    </div>
-  </nav>
-
-  <!-- シーズン切り替えバー ＋ 「＋ XPを記録」フルワイドボタン -->
+  <!-- シーズン切り替えバー ＋ 「＋ XPを記録」フルワイドボタン（唯一の記録ボタン） -->
   <div class="bg-[#0f172a]/95 border-b border-spla-border/80 px-3.5 py-2.5">
     <div class="max-w-lg mx-auto space-y-2.5">
       <div class="flex items-center gap-2">
@@ -264,6 +237,32 @@
     </section>
 
   </main>
+
+  <!-- 下部固定ルール切り替えタブバー -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-t border-spla-border px-2 py-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]">
+    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
+      <button type="button" data-rule="area" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-area" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🟩</span>
+        エリア
+      </button>
+      <button type="button" data-rule="tower" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-tower" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🗼</span>
+        ヤグラ
+      </button>
+      <button type="button" data-rule="rainmaker" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-rainmaker" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🐟</span>
+        ホコ
+      </button>
+      <button type="button" data-rule="clam" class="rule-tab relative flex flex-col items-center justify-center py-2 rounded-xl text-[11px] font-bold transition active:scale-95">
+        <span id="draft-dot-clam" class="hidden absolute top-1.5 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
+        <span class="text-base leading-none mb-1">🐚</span>
+        アサリ
+      </button>
+    </div>
+  </nav>
 
   <!-- 記録追加・編集モーダル -->
   <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
@@ -670,9 +669,6 @@
     (() => {
       'use strict';
 
-      // ==========================================
-      // 定数・状態
-      // ==========================================
       const STORAGE_KEY_V2 = 'spla3_xp_tracker_v2';
       const LEGACY_DATA_KEY_V1 = 'spla3_xp_tracker_v1';
       const LEGACY_DRAFTS_KEY_V1 = 'spla3_xp_drafts_v1';
@@ -692,18 +688,14 @@
       let chartInstance = null;
       let confirmCallback = null;
 
-      // モーダル操作状態
       let editingRecordId = null;
       let basePrevXp = null;
       let currentMatches = [null, null, null, null, null];
       let currentDiffSign = 1;
       let seasonModalMode = 'create';
-      let peakModalMode = 'season'; // 'season' | 'allTime'
+      let peakModalMode = 'season';
       let toastTimer = null;
 
-      // ==========================================
-      // 初期化・ストレージ管理
-      // ==========================================
       function createEmptyRuleObj(val) {
         return { area: val, tower: val, rainmaker: val, clam: val };
       }
@@ -831,7 +823,6 @@
               return;
             }
           }
-          // 旧v1からの自動移行
           const rawV1 = localStorage.getItem(LEGACY_DATA_KEY_V1);
           const rawDraftsV1 = localStorage.getItem(LEGACY_DRAFTS_KEY_V1);
           if (rawV1 || rawDraftsV1) {
@@ -912,9 +903,6 @@
         return max;
       }
 
-      // ==========================================
-      // Chart.js 水平破線プラグイン（今シーズン最高XP & 歴代最高XP）
-      // ==========================================
       function drawHorizontalLine(chart, value, color, labelText, alignLeft) {
         if (typeof value !== 'number' || !Number.isFinite(value)) return;
         const { ctx, chartArea, scales } = chart;
@@ -968,9 +956,6 @@
         }
       };
 
-      // ==========================================
-      // 描画関数
-      // ==========================================
       function renderAll() {
         renderSeasonSelect();
         renderRuleTabs();
@@ -1269,9 +1254,6 @@
         }
       }
 
-      // ==========================================
-      // 記録モーダル操作（新規・編集・途中保存）
-      // ==========================================
       function renderMatchButtons() {
         const container = document.getElementById('matchButtonsContainer');
         container.innerHTML = '';
@@ -1533,9 +1515,6 @@
         showToast(updatedMsgs.length > 0 ? `${updatedMsgs.join('＆')}！` : (editingRecordId ? '記録を更新しました' : 'XPを記録しました'));
       }
 
-      // ==========================================
-      // 最高XP編集モーダル
-      // ==========================================
       function openPeakModal(mode) {
         peakModalMode = mode;
         const isSeason = mode === 'season';
@@ -1552,9 +1531,6 @@
         document.getElementById('peakModal').classList.add('hidden');
       }
 
-      // ==========================================
-      // シーズン作成・編集モーダル
-      // ==========================================
       function parseSeasonName(name) {
         const m = String(name || '').match(/^(\d{4})(春|夏|秋|冬)$/);
         if (m) return { year: m[1], term: m[2] };
@@ -1596,9 +1572,6 @@
         document.getElementById('seasonModal').classList.add('hidden');
       }
 
-      // ==========================================
-      // 設定・バックアップ・復元
-      // ==========================================
       function openSettingsModal() {
         document.getElementById('settingsCurrentSeasonName').textContent = getCurrentSeason().name;
         document.getElementById('importErrorDetail').classList.add('hidden');
@@ -1671,9 +1644,6 @@
         });
       }
 
-      // ==========================================
-      // 確認ダイアログ・トースト・日付整形
-      // ==========================================
       function openConfirm(title, msg, onOk) {
         document.getElementById('confirmTitle').textContent = title;
         document.getElementById('confirmMessage').textContent = msg;
@@ -1712,14 +1682,10 @@
         return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
       }
 
-      // ==========================================
-      // イベントリスナー登録（DOMContentLoaded）
-      // ==========================================
       document.addEventListener('DOMContentLoaded', () => {
         loadFromStorage();
         renderAll();
 
-        // ヘッダー・シーズン操作
         document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
         document.getElementById('seasonSelect').addEventListener('change', (e) => {
           appState.activeSeasonId = e.target.value;
@@ -1729,7 +1695,6 @@
         document.getElementById('btnNewSeason').addEventListener('click', () => openSeasonModal('create'));
         document.getElementById('btnEditSeason').addEventListener('click', () => openSeasonModal('edit'));
 
-        // シーズンモーダル
         document.getElementById('btnCloseSeasonModal').addEventListener('click', closeSeasonModal);
         document.getElementById('btnCancelSeasonModal').addEventListener('click', closeSeasonModal);
         document.getElementById('seasonYearInput').addEventListener('input', updateSeasonPreview);
@@ -1755,7 +1720,6 @@
           renderAll();
         });
 
-        // 最高XPカード・モーダル
         document.getElementById('btnEditSeasonPeak').addEventListener('click', () => openPeakModal('season'));
         document.getElementById('btnEditAllTimeBest').addEventListener('click', () => openPeakModal('allTime'));
         document.getElementById('btnClosePeakModal').addEventListener('click', closePeakModal);
@@ -1784,7 +1748,6 @@
           renderChart(getSortedRecords(currentRule));
         });
 
-        // 下書きバナー
         document.getElementById('btnResumeDraft').addEventListener('click', openAddModal);
         document.getElementById('btnDiscardDraft').addEventListener('click', () => {
           openConfirm('途中保存を破棄', `${RULES[currentRule].name}の途中保存を破棄しますか？`, () => {
@@ -1795,7 +1758,6 @@
           });
         });
 
-        // グラフ操作・外側タップでツールチップ即消去
         document.getElementById('btnToggleTooltip').addEventListener('click', () => {
           appState.showChartTooltip = !appState.showChartTooltip;
           saveToStorage();
@@ -1818,14 +1780,12 @@
           }
         });
 
-        // 履歴カード編集（削除は編集モーダル内に移動済み）
         document.getElementById('historyList').addEventListener('click', (e) => {
           const btn = e.target.closest('button[data-action="edit"]');
           if (!btn) return;
           openEditModal(btn.dataset.id);
         });
 
-        // 編集モーダル内の削除ボタン（確認ダイアログあり）
         document.getElementById('btnDeleteRecordInModal').addEventListener('click', () => {
           if (!editingRecordId) return;
           const targetId = editingRecordId;
@@ -1841,7 +1801,6 @@
           });
         });
 
-        // 上部ルールタブ
         document.querySelectorAll('.rule-tab').forEach(btn => {
           btn.addEventListener('click', () => {
             currentRule = btn.dataset.rule;
@@ -1849,7 +1808,6 @@
           });
         });
 
-        // 記録追加・編集モーダル
         document.getElementById('btnOpenAddModal').addEventListener('click', openAddModal);
         document.getElementById('btnCloseAddModal').addEventListener('click', closeAddModal);
         document.getElementById('inputIsPlacement').addEventListener('change', updatePlacementUI);
@@ -1873,7 +1831,6 @@
         document.getElementById('btnSaveDraft').addEventListener('click', saveDraft);
         document.getElementById('xpForm').addEventListener('submit', handleSaveRecord);
 
-        // 設定モーダル
         document.getElementById('btnCloseSettings').addEventListener('click', closeSettingsModal);
         document.getElementById('btnSettingsEditSeason').addEventListener('click', () => {
           closeSettingsModal();
@@ -1935,7 +1892,6 @@
         });
         document.getElementById('btnSettingsResetAll').addEventListener('click', requestResetAll);
 
-        // 確認ダイアログ
         document.getElementById('btnConfirmCancel').addEventListener('click', closeConfirm);
         document.getElementById('btnConfirmOk').addEventListener('click', () => {
           if (confirmCallback) confirmCallback();

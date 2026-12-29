@@ -176,7 +176,7 @@
       </label>
     </section>
 
-    <!-- 自動保存・次回持ち越し 再開バナー -->
+    <!-- 自動保存・次回持ち越し 再開バナー（全ルール共通） -->
     <section id="draftBanner" class="hidden bg-amber-950/40 border border-spla-amber/50 rounded-2xl p-3.5 shadow">
       <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1 space-y-1">
@@ -1686,7 +1686,7 @@
       }
 
       function requestResetAll() {
-        openConfirm('全データを初期化', 'すべてのシーズン・記録・最高XP・途中保存を削除して初期状態に戻します。', () => {
+        openConfirm('全データを初期化', 'すべてのシーズン・記録・最高XP・持ち越しデータを削除して初期状態に戻します。', () => {
           try {
             localStorage.removeItem(STORAGE_KEY_V2);
             localStorage.removeItem(LEGACY_DATA_KEY_V1);
@@ -1816,11 +1816,11 @@
         // 下書き・持ち越しバナー
         document.getElementById('btnResumeDraft').addEventListener('click', openAddModal);
         document.getElementById('btnDiscardDraft').addEventListener('click', () => {
-          openConfirm('保存中の内容を破棄', `${RULES[currentRule].name}の自動保存・持ち越し内容を破棄しますか？`, () => {
+          openConfirm('持ち越しを破棄', `${RULES[currentRule].name}の自動保存・持ち越し内容を破棄しますか？`, () => {
             getCurrentSeason().drafts[currentRule] = null;
             saveToStorage();
             renderDraftIndicators();
-            showToast('破棄しました');
+            showToast('持ち越しデータを破棄しました');
           });
         });
 

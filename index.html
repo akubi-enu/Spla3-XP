@@ -262,7 +262,7 @@
 
   </main>
 
-      <!-- 下部固定ルール切り替えタブバー（添付画像4枚を使用） -->
+  <!-- 下部固定ルール切り替えタブバー（添付画像4枚を使用） -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-t border-spla-border px-2 py-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))]">
     <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
 
@@ -297,6 +297,18 @@
     </div>
   </nav>
 
+  <!-- XP記録・編集モーダル -->
+  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" id="btnBackAddModal" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-200 active:scale-95">← 戻る</button>
+        <div class="min-w-0 flex-1 flex items-center justify-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-spla-lime shrink-0" id="modalAccentDot"></span>
+          <h3 class="text-sm font-black text-white truncate" id="modalTitleText">XPを記録</h3>
+          <span id="autoSaveBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-spla-amber/15 border border-spla-amber/40 text-[9px] font-bold text-spla-amber">自動保存</span>
+        </div>
+        <button type="button" id="btnCloseAddModal" class="shrink-0 p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
 
       <form id="xpForm" class="space-y-3.5">
         <!-- 初回（計測）フラグ -->
@@ -578,19 +590,14 @@
     </div>
   </div>
 
-  <!-- XP記録・編集モーダル -->
-  <div id="addModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
-    <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-5 space-y-4 max-h-[92vh] overflow-y-auto shadow-2xl">
+  <!-- 最高XP（今季／歴代）編集モーダル -->
+  <div id="peakModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between gap-2">
-        <button type="button" id="btnBackAddModal" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-200 active:scale-95">← 戻る</button>
-        <div class="min-w-0 flex-1 flex items-center justify-center gap-1.5">
-          <span class="w-2 h-2 rounded-full bg-spla-lime shrink-0" id="modalAccentDot"></span>
-          <h3 class="text-sm font-black text-white truncate" id="modalTitleText">XPを記録</h3>
-          <span id="autoSaveBadge" class="shrink-0 px-1.5 py-0.5 rounded bg-spla-amber/15 border border-spla-amber/40 text-[9px] font-bold text-spla-amber">自動保存</span>
-        </div>
-        <button type="button" id="btnCloseAddModal" class="shrink-0 p-2 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+        <button type="button" id="btnBackPeakModal" class="shrink-0 px-2.5 py-1.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-200 active:scale-95">← 戻る</button>
+        <h3 class="text-sm font-black text-white truncate" id="peakModalTitle">最高XPを編集</h3>
+        <button type="button" id="btnClosePeakModal" class="shrink-0 p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
       </div>
-
       <p class="text-[11px] text-slate-400 leading-relaxed" id="peakModalDesc"></p>
       <form id="peakForm" class="space-y-3">
         <input type="number" step="0.1" inputmode="decimal" id="inputPeakValue" required placeholder="例: 2150.0"

@@ -370,7 +370,7 @@
                   class="shrink-0 w-10 h-11 rounded-xl bg-spla-lime/20 border border-spla-lime/50 text-spla-lime font-black text-lg flex items-center justify-center active:scale-95 transition">
                   ＋
                 </button>
-                <input type="number" step="0.1" inputmode="decimal" id="inputDiffAbs" placeholder="45.2"
+                                <input type="number" step="0.1" inputmode="decimal" id="inputDiffAbs" placeholder=""
                   class="w-full h-11 bg-[#0f172a] border border-spla-border focus:border-spla-lime rounded-xl px-3 text-base font-black text-white outline-none tabular-nums">
               </div>
             </div>
@@ -1698,7 +1698,7 @@
         }
       }
 
-      function updatePlacementUI() {
+            function updatePlacementUI() {
         const isPlace = document.getElementById('inputIsPlacement').checked;
         const refRow = document.getElementById('prevXpRefRow');
         const diffWrap = document.getElementById('diffInputWrapper');
@@ -1706,7 +1706,11 @@
         const label = document.getElementById('endXpLabel');
         const hint = document.getElementById('xpCalcHint');
         const diffInput = document.getElementById('inputDiffAbs');
+        const xpInput = document.getElementById('inputXp'); // ← 追加
         const signBtn = document.getElementById('diffSignBtn');
+
+        // 結果XPの例（placeholder）を現在のXPにする ← 追加
+        xpInput.placeholder = basePrevXp !== null ? basePrevXp.toFixed(1) : '例: 1850.4';
 
         if (isPlace) {
           refRow.classList.add('hidden');

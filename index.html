@@ -262,11 +262,11 @@
 
   </main>
 
-  <!-- 下部固定ルール切り替えタブバー（添付画像4枚を使用） -->
+  <!-- 下部固定ルール切り替えタブバー -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-t border-spla-border px-2 py-1.5 pb-[calc(0.45rem+env(safe-area-inset-bottom))]">
     <div class="max-w-lg mx-auto grid grid-cols-4 gap-1">
 
-                 <!-- ガチエリア -->
+      <!-- ガチエリア -->
       <button type="button" data-rule="area" class="rule-tab relative flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-bold transition active:scale-95">
         <span id="draft-dot-area" class="hidden absolute top-1 right-3 w-2 h-2 rounded-full bg-spla-amber ring-2 ring-[#0f172a]"></span>
         <img src="eria.jpg" alt="エリア" class="w-8 h-8 mb-0.5 object-contain rounded-lg">
@@ -320,7 +320,7 @@
           <input type="checkbox" id="inputIsPlacement" class="w-5 h-5 accent-[#a3e635] rounded cursor-pointer">
         </label>
 
-        <!-- 1セット（最大5試合）○×＆試合ごとのステージ選択（ステ①/ステ②/未） -->
+        <!-- 1セット（最大5試合）○×＆試合ごとのステージ選択（ステ①/ステ②/別ステ） -->
         <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-slate-300">1セット勝敗（最大5試合）</label>
@@ -347,11 +347,11 @@
             </div>
           </div>
 
-          <!-- 5試合：上段○×、下段ステ①/ステ②/未 -->
+          <!-- 5試合：上段○×、中段ステ①/ステ②/別ステ名、下段「他」でチップ選択 -->
           <div class="grid grid-cols-5 gap-1.5" id="matchButtonsContainer"></div>
 
           <div class="flex items-center justify-between text-[10px] text-slate-500">
-            <span>上段：－→○→× ／ 下段：未→ステ①→ステ②</span>
+            <span>上:－→○→× / 中:①・② / 他:別ステ</span>
             <button type="button" id="btnClearStages" class="font-bold text-slate-400 hover:text-spla-cyan">ステクリア</button>
           </div>
         </div>
@@ -590,6 +590,31 @@
     </div>
   </div>
 
+  <!-- 試合ごとの別ステージ選択ポップアップ（チップ一覧） -->
+  <div id="stagePickerModal" class="hidden fixed inset-0 z-[58] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
+    <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[82vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between gap-2 shrink-0">
+        <h3 class="text-sm font-black text-white" id="stagePickerTitle">1試合目のステージを選択</h3>
+        <button type="button" id="btnCloseStagePicker" class="shrink-0 p-1.5 rounded-full bg-slate-800 text-slate-400 hover:text-white">✕</button>
+      </div>
+      <div class="overflow-y-auto space-y-3 pr-0.5">
+        <div id="stagePickerRecentSection" class="hidden space-y-1.5">
+          <div class="text-[10px] font-bold text-spla-cyan">直近・このセットのステージ</div>
+          <div id="stagePickerRecentList" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-bold text-slate-400">全ステージ（タップして決定）</div>
+          <div id="stagePickerAllList" class="grid grid-cols-2 gap-1.5"></div>
+        </div>
+      </div>
+      <div class="shrink-0 pt-1">
+        <button type="button" id="btnStagePickerUnset" class="w-full py-2.5 rounded-xl bg-slate-800 border border-spla-border text-xs font-bold text-slate-300 active:scale-95 transition">
+          未設定に戻す
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- 最高XP（今季／歴代）編集モーダル -->
   <div id="peakModal" class="hidden fixed inset-0 z-[55] flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
     <div class="w-full max-w-sm bg-spla-card border border-spla-border rounded-3xl p-5 space-y-4 shadow-2xl">
@@ -764,7 +789,9 @@
       let editingRecordId = null;
       let basePrevXp = null;
       let currentMatches = [null, null, null, null, null];
-      let currentMatchStages = [0, 0, 0, 0, 0]; // 0:未, 1:ステ①, 2:ステ②
+      // 0:未, 1:ステ①, 2:ステ②, またはステージ名文字列（別ステ指定時）
+      let currentMatchStages = [0, 0, 0, 0, 0];
+      let activeStagePickerIdx = null;
       let currentDiffSign = 1;
       let seasonModalMode = 'create';
       let peakModalMode = 'season';
@@ -788,6 +815,7 @@
 
       function closeTopModalFromPopstate() {
         const confirmEl = document.getElementById('confirmDialog');
+        const pickerEl = document.getElementById('stagePickerModal');
         const peakEl = document.getElementById('peakModal');
         const seasonEl = document.getElementById('seasonModal');
         const addEl = document.getElementById('addModal');
@@ -796,6 +824,11 @@
         if (!confirmEl.classList.contains('hidden')) {
           confirmEl.classList.add('hidden');
           confirmCallback = null;
+          return true;
+        }
+        if (!pickerEl.classList.contains('hidden')) {
+          pickerEl.classList.add('hidden');
+          activeStagePickerIdx = null;
           return true;
         }
         if (!peakEl.classList.contains('hidden')) {
@@ -884,14 +917,21 @@
           const val = String(s || '').trim();
           if (val && !unique.includes(val)) unique.push(val);
         });
-        return unique.slice(0, 2);
+        return unique;
       }
 
       function normalizeMatchStages(rawArr) {
         return [0, 1, 2, 3, 4].map(i => {
-          const v = Number(rawArr?.[i]);
-          return v === 1 || v === 2 ? v : 0;
+          const v = rawArr?.[i];
+          if (v === 1 || v === 2) return v;
+          if (typeof v === 'string' && v.trim()) return v.trim();
+          return 0;
         });
+      }
+
+      function shortStageName(name) {
+        if (!name) return '';
+        return String(name).slice(0, 3);
       }
 
       function normalizeRecord(raw) {
@@ -1248,17 +1288,17 @@
         const map = new Map();
         records.forEach(r => {
           const stList = normalizeStages(r.stages);
-          if (stList.length === 0) return;
-
           const ms = normalizeMatchStages(r.matchStages);
-          const hasPerMatch = ms.some(v => v === 1 || v === 2);
+          const hasPerMatch = ms.some(v => v === 1 || v === 2 || (typeof v === 'string' && v.length > 0));
 
           if (hasPerMatch && Array.isArray(r.matches)) {
             const seenInSet = new Set();
             r.matches.forEach((res, i) => {
               if (res !== 'W' && res !== 'L') return;
               const slot = ms[i];
-              const stName = slot === 1 ? stList[0] : slot === 2 ? stList[1] : null;
+              const stName = typeof slot === 'string'
+                ? slot
+                : slot === 1 ? stList[0] : slot === 2 ? stList[1] : null;
               if (!stName) return;
               const cur = map.get(stName) || { name: stName, wins: 0, losses: 0, sets: 0 };
               if (res === 'W') cur.wins += 1;
@@ -1269,11 +1309,11 @@
               }
               map.set(stName, cur);
             });
-          } else {
+          } else if (stList.length > 0) {
             const meta = formatMatchesMeta(r.matches);
             const w = meta ? meta.wins : 0;
             const l = meta ? meta.losses : 0;
-            stList.forEach(st => {
+            stList.slice(0, 2).forEach(st => {
               const cur = map.get(st) || { name: st, wins: 0, losses: 0, sets: 0 };
               cur.wins += w;
               cur.losses += l;
@@ -1526,6 +1566,7 @@
           const wrap = document.createElement('div');
           wrap.className = 'flex flex-col gap-1';
 
+          // 上段：勝敗 ○/×/－
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.dataset.matchIdx = String(idx);
@@ -1540,11 +1581,16 @@
             btn.textContent = '－';
           }
 
+          // 中段：ステージ切り替え（未→ステ①→ステ②→未 / 別ステ名ならタップでポップアップ）
           const stBtn = document.createElement('button');
           stBtn.type = 'button';
           stBtn.dataset.stageSlotIdx = String(idx);
           const slotVal = currentMatchStages[idx];
-          if (slotVal === 1) {
+          if (typeof slotVal === 'string') {
+            stBtn.className = 'h-6 rounded-lg border border-spla-lime/60 bg-spla-lime/15 text-spla-lime font-black text-[9px] px-0.5 truncate active:scale-95 transition';
+            stBtn.textContent = shortStageName(slotVal);
+            stBtn.title = slotVal;
+          } else if (slotVal === 1) {
             stBtn.className = 'h-6 rounded-lg border border-spla-cyan/60 bg-spla-cyan/20 text-spla-cyan font-black text-[10px] active:scale-95 transition';
             stBtn.textContent = 'ステ①';
           } else if (slotVal === 2) {
@@ -1555,8 +1601,16 @@
             stBtn.textContent = '未';
           }
 
+          // 下段：「他」ボタン（ステチェン時だけチップ選択ポップアップを開く）
+          const otherBtn = document.createElement('button');
+          otherBtn.type = 'button';
+          otherBtn.dataset.stagePickIdx = String(idx);
+          otherBtn.className = 'h-5 rounded-md border border-slate-700/80 bg-slate-900/70 text-slate-400 hover:text-white font-bold text-[9px] active:scale-95 transition';
+          otherBtn.textContent = '他';
+
           wrap.appendChild(btn);
           wrap.appendChild(stBtn);
+          wrap.appendChild(otherBtn);
           container.appendChild(wrap);
         });
 
@@ -1570,6 +1624,66 @@
           badge.textContent = `${wins}勝 ${losses}敗`;
           badge.className = `text-xs font-black tabular-nums ${wins >= losses ? 'text-spla-lime' : 'text-spla-pink'}`;
         }
+      }
+
+      function openStagePickerModal(matchIdx) {
+        activeStagePickerIdx = matchIdx;
+        document.getElementById('stagePickerTitle').textContent = `${matchIdx + 1}試合目のステージを選択`;
+
+        // 直近・このセットで使っているステージを先頭に集める
+        const recentSet = new Set();
+        const s1 = document.getElementById('inputStage1').value;
+        const s2 = document.getElementById('inputStage2').value;
+        if (s1) recentSet.add(s1);
+        if (s2) recentSet.add(s2);
+        currentMatchStages.forEach(v => {
+          if (typeof v === 'string' && v.trim()) recentSet.add(v.trim());
+        });
+        const recentList = Array.from(recentSet);
+
+        const recentSection = document.getElementById('stagePickerRecentSection');
+        const recentContainer = document.getElementById('stagePickerRecentList');
+        recentContainer.innerHTML = '';
+        if (recentList.length > 0) {
+          recentSection.classList.remove('hidden');
+          recentList.forEach(name => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.dataset.pickStage = name;
+            b.className = 'py-2 px-2 rounded-xl border border-spla-cyan/50 bg-cyan-950/40 text-spla-cyan text-[11px] font-bold text-left truncate active:scale-95 transition';
+            b.textContent = name;
+            recentContainer.appendChild(b);
+          });
+        } else {
+          recentSection.classList.add('hidden');
+        }
+
+        const allContainer = document.getElementById('stagePickerAllList');
+        allContainer.innerHTML = '';
+        const currentVal = currentMatchStages[matchIdx];
+        STAGES.forEach(name => {
+          const isSelected = currentVal === name;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.dataset.pickStage = name;
+          b.className = isSelected
+            ? 'py-2 px-2 rounded-xl border border-spla-lime bg-spla-lime/20 text-spla-lime text-[11px] font-black text-left truncate active:scale-95 transition'
+            : 'py-2 px-2 rounded-xl border border-spla-border bg-[#0f172a] text-slate-200 text-[11px] font-bold text-left truncate hover:border-slate-500 active:scale-95 transition';
+          b.textContent = name;
+          allContainer.appendChild(b);
+        });
+
+        const modal = document.getElementById('stagePickerModal');
+        if (modal.classList.contains('hidden')) {
+          modal.classList.remove('hidden');
+          pushModalHistory('stagePicker');
+        }
+      }
+
+      function closeStagePickerModal() {
+        document.getElementById('stagePickerModal').classList.add('hidden');
+        activeStagePickerIdx = null;
+        consumeModalHistory();
       }
 
       function setDiffSign(sign) {
@@ -1656,11 +1770,11 @@
         }
       }
 
-      function getSelectedStages() {
-        return normalizeStages([
-          document.getElementById('inputStage1').value,
-          document.getElementById('inputStage2').value
-        ]);
+      function getSelectedStagesForSave() {
+        const s1 = document.getElementById('inputStage1').value;
+        const s2 = document.getElementById('inputStage2').value;
+        const extra = currentMatchStages.filter(v => typeof v === 'string' && v.trim());
+        return normalizeStages([s1, s2, ...extra]);
       }
 
       function setSelectedStages(stages) {
@@ -1679,9 +1793,9 @@
         const diffAbs = document.getElementById('inputDiffAbs').value;
         const xp = document.getElementById('inputXp').value;
         const memo = document.getElementById('inputMemo').value;
-        const stages = getSelectedStages();
+        const stages = getSelectedStagesForSave();
         const hasMatches = currentMatches.some(m => m === 'W' || m === 'L');
-        const hasMatchStages = currentMatchStages.some(v => v === 1 || v === 2);
+        const hasMatchStages = currentMatchStages.some(v => v === 1 || v === 2 || (typeof v === 'string' && v.length > 0));
         const prevDraft = season.drafts[currentRule];
 
         if (!isCarryOver && !hasMatches && !hasMatchStages && !diffAbs && !xp && !memo.trim() && !wCustom && stages.length === 0) {
@@ -1827,7 +1941,7 @@
         });
         while (playedStages.length < 5) playedStages.push(0);
 
-        const stages = getSelectedStages();
+        const stages = getSelectedStagesForSave();
         const diffAbsRaw = parseFloat(document.getElementById('inputDiffAbs').value);
 
         let diffVal = null;
@@ -2229,13 +2343,25 @@
         });
         document.getElementById('inputWeaponCustom').addEventListener('input', () => autoSaveDraft(false));
         document.getElementById('inputMemo').addEventListener('input', () => autoSaveDraft(false));
+
+        // 試合ボタン・ステージ切り替え・「他」ボタン
         document.getElementById('matchButtonsContainer').addEventListener('click', (e) => {
+          const pickBtn = e.target.closest('button[data-stage-pick-idx]');
+          if (pickBtn) {
+            openStagePickerModal(parseInt(pickBtn.dataset.stagePickIdx, 10));
+            return;
+          }
           const stBtn = e.target.closest('button[data-stage-slot-idx]');
           if (stBtn) {
             const idx = parseInt(stBtn.dataset.stageSlotIdx, 10);
-            currentMatchStages[idx] = (currentMatchStages[idx] + 1) % 3; // 0:未 -> 1:ステ① -> 2:ステ② -> 0
-            renderMatchButtons();
-            autoSaveDraft(false);
+            const cur = currentMatchStages[idx];
+            if (typeof cur === 'string') {
+              openStagePickerModal(idx);
+            } else {
+              currentMatchStages[idx] = (cur + 1) % 3; // 0:未 -> 1:ステ① -> 2:ステ② -> 0
+              renderMatchButtons();
+              autoSaveDraft(false);
+            }
             return;
           }
           const btn = e.target.closest('button[data-match-idx]');
@@ -2246,6 +2372,26 @@
           renderMatchButtons();
           autoSaveDraft(false);
         });
+
+        // ステージ選択ポップアップの操作
+        document.getElementById('btnCloseStagePicker').addEventListener('click', closeStagePickerModal);
+        document.getElementById('btnStagePickerUnset').addEventListener('click', () => {
+          if (activeStagePickerIdx !== null) {
+            currentMatchStages[activeStagePickerIdx] = 0;
+            renderMatchButtons();
+            autoSaveDraft(false);
+          }
+          closeStagePickerModal();
+        });
+        document.getElementById('stagePickerModal').addEventListener('click', (e) => {
+          const b = e.target.closest('button[data-pick-stage]');
+          if (!b || activeStagePickerIdx === null) return;
+          currentMatchStages[activeStagePickerIdx] = b.dataset.pickStage;
+          renderMatchButtons();
+          autoSaveDraft(false);
+          closeStagePickerModal();
+        });
+
         document.getElementById('btnSaveDraft').addEventListener('click', carryOverDraft);
         document.getElementById('xpForm').addEventListener('submit', handleSaveRecord);
 

@@ -1444,7 +1444,7 @@
               fill: true,
               tension: 0.2,
               pointBackgroundColor: displayRecords.map(r => (r.isPlacement ? '#000000' : '#0f172a')),
-              pointBorderColor: displayRecords.map(r => (r.isPlacement ? '#000000' : rule.color)),
+              pointBorderColor: rule.color,
               pointBorderWidth: 2,
               pointRadius: displayRecords.map(r => (r.isPlacement ? 5.5 : 4)),
               pointHoverRadius: 7
@@ -2471,4 +2471,3 @@
     })();
   </script>
 </body>
-</html>

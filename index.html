@@ -1621,7 +1621,7 @@
           allContainer.appendChild(b);
         });
 
-                const modal = document.getElementById('stagePickerModal');
+        const modal = document.getElementById('stagePickerModal');
         if (modal.classList.contains('hidden')) {
           modal.classList.remove('hidden');
         }
@@ -1630,7 +1630,6 @@
       function closeStagePickerModal() {
         document.getElementById('stagePickerModal').classList.add('hidden');
         activeStagePickerIdx = null;
-        consumeModalHistory();
       }
 
       function setDiffSign(sign) {

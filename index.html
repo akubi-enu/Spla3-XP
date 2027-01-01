@@ -320,38 +320,18 @@
           <input type="checkbox" id="inputIsPlacement" class="w-5 h-5 accent-[#a3e635] rounded cursor-pointer">
         </label>
 
-        <!-- 1セット（最大5試合）○×＆試合ごとのステージ選択（ステ①/ステ②/別ステ） -->
+        <!-- 1セット（最大5試合）○×＆試合ごとのステージ選択（2段構造） -->
         <div class="bg-[#0f172a] border border-spla-border rounded-2xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
             <label class="text-xs font-bold text-slate-300">1セット勝敗（最大5試合）</label>
             <span id="matchSummaryBadge" class="text-xs font-bold text-slate-400 tabular-nums">未選択</span>
           </div>
 
-          <!-- 勝敗の上：2ステージ選択（任意） -->
-          <div class="grid grid-cols-2 gap-2">
-            <div class="relative">
-              <select id="inputStage1" aria-label="ステージ1"
-                class="w-full appearance-none bg-spla-card border border-spla-border focus:border-spla-cyan rounded-xl px-3 py-2 pr-7 text-xs font-bold text-white outline-none">
-              </select>
-              <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-              </svg>
-            </div>
-            <div class="relative">
-              <select id="inputStage2" aria-label="ステージ2"
-                class="w-full appearance-none bg-spla-card border border-spla-border focus:border-spla-cyan rounded-xl px-3 py-2 pr-7 text-xs font-bold text-white outline-none">
-              </select>
-              <svg class="w-3.5 h-3.5 text-slate-400 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path>
-              </svg>
-            </div>
-          </div>
-
-          <!-- 5試合：上段○×、中段ステ①/ステ②/別ステ名、下段「他」でチップ選択 -->
+          <!-- 5試合：上段○×、下段タップで直接ステージ選択 -->
           <div class="grid grid-cols-5 gap-1.5" id="matchButtonsContainer"></div>
 
           <div class="flex items-center justify-between text-[10px] text-slate-500">
-            <span>上:－→○→× / 中:①・② / 他:別ステ</span>
+            <span>上:－→○→× / 下:タップでステージ選択</span>
             <button type="button" id="btnClearStages" class="font-bold text-slate-400 hover:text-spla-cyan">ステクリア</button>
           </div>
         </div>
@@ -590,7 +570,7 @@
     </div>
   </div>
 
-  <!-- 試合ごとの別ステージ選択ポップアップ（チップ一覧） -->
+  <!-- 試合ごとのステージ選択ポップアップ（チップ一覧） -->
   <div id="stagePickerModal" class="hidden fixed inset-0 z-[58] flex items-end sm:items-center justify-center bg-black/75 backdrop-blur-sm p-0 sm:p-4">
     <div class="w-full max-w-lg bg-spla-card border-t sm:border border-spla-border rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[82vh] flex flex-col shadow-2xl">
       <div class="flex items-center justify-between gap-2 shrink-0">
@@ -789,7 +769,7 @@
       let editingRecordId = null;
       let basePrevXp = null;
       let currentMatches = [null, null, null, null, null];
-      // 0:未, 1:ステ①, 2:ステ②, またはステージ名文字列（別ステ指定時）
+      // 0:未, 1:ステ①(互換), 2:ステ②(互換), またはステージ名文字列
       let currentMatchStages = [0, 0, 0, 0, 0];
       let activeStagePickerIdx = null;
       let currentDiffSign = 1;
@@ -1094,21 +1074,7 @@
       }
 
       function populateStageSelects() {
-        const s1 = document.getElementById('inputStage1');
-        const s2 = document.getElementById('inputStage2');
-        [s1, s2].forEach((sel, idx) => {
-          sel.innerHTML = '';
-          const defOpt = document.createElement('option');
-          defOpt.value = '';
-          defOpt.textContent = idx === 0 ? 'ステ①（未選択）' : 'ステ②（未選択）';
-          sel.appendChild(defOpt);
-          STAGES.forEach(name => {
-            const opt = document.createElement('option');
-            opt.value = name;
-            opt.textContent = name;
-            sel.appendChild(opt);
-          });
-        });
+        // プルダウン廃止のため処理なし
       }
 
       function drawHorizontalLine(chart, value, color, labelText, alignLeft) {
@@ -1564,7 +1530,7 @@
 
         currentMatches.forEach((state, idx) => {
           const wrap = document.createElement('div');
-          wrap.className = 'flex flex-col gap-1';
+          wrap.className = 'flex flex-col gap-1.5';
 
           // 上段：勝敗 ○/×/－
           const btn = document.createElement('button');
@@ -1581,36 +1547,22 @@
             btn.textContent = '－';
           }
 
-          // 中段：ステージ切り替え（未→ステ①→ステ②→未 / 別ステ名ならタップでポップアップ）
+          // 下段：タップで直接ステージ選択ポップアップを開く
           const stBtn = document.createElement('button');
           stBtn.type = 'button';
-          stBtn.dataset.stageSlotIdx = String(idx);
+          stBtn.dataset.stagePickIdx = String(idx);
           const slotVal = currentMatchStages[idx];
-          if (typeof slotVal === 'string') {
-            stBtn.className = 'h-6 rounded-lg border border-spla-lime/60 bg-spla-lime/15 text-spla-lime font-black text-[9px] px-0.5 truncate active:scale-95 transition';
+          if (typeof slotVal === 'string' && slotVal.trim()) {
+            stBtn.className = 'h-7 rounded-lg border border-spla-cyan/60 bg-cyan-950/50 text-spla-cyan font-black text-[10px] px-0.5 truncate active:scale-95 transition';
             stBtn.textContent = shortStageName(slotVal);
             stBtn.title = slotVal;
-          } else if (slotVal === 1) {
-            stBtn.className = 'h-6 rounded-lg border border-spla-cyan/60 bg-spla-cyan/20 text-spla-cyan font-black text-[10px] active:scale-95 transition';
-            stBtn.textContent = 'ステ①';
-          } else if (slotVal === 2) {
-            stBtn.className = 'h-6 rounded-lg border border-spla-amber/60 bg-spla-amber/20 text-spla-amber font-black text-[10px] active:scale-95 transition';
-            stBtn.textContent = 'ステ②';
           } else {
-            stBtn.className = 'h-6 rounded-lg border border-spla-border bg-slate-800/60 text-slate-500 font-bold text-[10px] active:scale-95 transition';
-            stBtn.textContent = '未';
+            stBtn.className = 'h-7 rounded-lg border border-spla-border bg-slate-800/60 text-slate-400 hover:text-white font-bold text-[10px] active:scale-95 transition';
+            stBtn.textContent = 'ステ';
           }
-
-          // 下段：「他」ボタン（ステチェン時だけチップ選択ポップアップを開く）
-          const otherBtn = document.createElement('button');
-          otherBtn.type = 'button';
-          otherBtn.dataset.stagePickIdx = String(idx);
-          otherBtn.className = 'h-5 rounded-md border border-slate-700/80 bg-slate-900/70 text-slate-400 hover:text-white font-bold text-[9px] active:scale-95 transition';
-          otherBtn.textContent = '他';
 
           wrap.appendChild(btn);
           wrap.appendChild(stBtn);
-          wrap.appendChild(otherBtn);
           container.appendChild(wrap);
         });
 
@@ -1632,10 +1584,6 @@
 
         // 直近・このセットで使っているステージを先頭に集める
         const recentSet = new Set();
-        const s1 = document.getElementById('inputStage1').value;
-        const s2 = document.getElementById('inputStage2').value;
-        if (s1) recentSet.add(s1);
-        if (s2) recentSet.add(s2);
         currentMatchStages.forEach(v => {
           if (typeof v === 'string' && v.trim()) recentSet.add(v.trim());
         });
@@ -1709,7 +1657,6 @@
         const xpInput = document.getElementById('inputXp');
         const signBtn = document.getElementById('diffSignBtn');
 
-        // 結果XPの例（placeholder）を現在のXP（直前のXP）にする
         xpInput.placeholder = basePrevXp !== null ? basePrevXp.toFixed(1) : '例: 1850.4';
 
         if (isPlace) {
@@ -1775,16 +1722,12 @@
       }
 
       function getSelectedStagesForSave() {
-        const s1 = document.getElementById('inputStage1').value;
-        const s2 = document.getElementById('inputStage2').value;
         const extra = currentMatchStages.filter(v => typeof v === 'string' && v.trim());
-        return normalizeStages([s1, s2, ...extra]);
+        return normalizeStages(extra);
       }
 
       function setSelectedStages(stages) {
-        const list = normalizeStages(stages);
-        document.getElementById('inputStage1').value = list[0] || '';
-        document.getElementById('inputStage2').value = list[1] || '';
+        // プルダウン廃止のため処理なし
       }
 
       function autoSaveDraft(isCarryOver = false) {
@@ -1844,7 +1787,6 @@
           document.getElementById('inputDate').value = normalizeDateStr(draft.date) || getTodayDateStr();
           currentMatches = [0, 1, 2, 3, 4].map(i => (draft.matches?.[i] === 'W' || draft.matches?.[i] === 'L' ? draft.matches[i] : null));
           currentMatchStages = normalizeMatchStages(draft.matchStages);
-          setSelectedStages(draft.stages || []);
           document.getElementById('inputIsPlacement').checked = Boolean(draft.isPlacement);
           setDiffSign(draft.diffSign === -1 ? -1 : 1);
           document.getElementById('inputDiffAbs').value = draft.diffAbs || '';
@@ -1856,7 +1798,6 @@
           document.getElementById('inputDate').value = getTodayDateStr();
           currentMatches = [null, null, null, null, null];
           currentMatchStages = [0, 0, 0, 0, 0];
-          setSelectedStages(last?.stages || []);
           document.getElementById('inputIsPlacement').checked = records.length === 0;
           setDiffSign(1);
           document.getElementById('inputDiffAbs').value = '';
@@ -1888,7 +1829,6 @@
         document.getElementById('inputDate').value = normalizeDateStr(target.date) || getTodayDateStr();
         currentMatches = [0, 1, 2, 3, 4].map(i => (target.matches?.[i] === 'W' || target.matches?.[i] === 'L' ? target.matches[i] : null));
         currentMatchStages = normalizeMatchStages(target.matchStages);
-        setSelectedStages(target.stages || []);
         document.getElementById('inputIsPlacement').checked = Boolean(target.isPlacement);
         document.getElementById('inputXp').value = target.xp.toFixed(1);
         if (!target.isPlacement && basePrevXp !== null) {
@@ -2333,8 +2273,6 @@
           autoSaveDraft(false);
         });
         document.getElementById('inputDate').addEventListener('change', () => autoSaveDraft(false));
-        document.getElementById('inputStage1').addEventListener('change', () => autoSaveDraft(false));
-        document.getElementById('inputStage2').addEventListener('change', () => autoSaveDraft(false));
         document.getElementById('btnClearStages').addEventListener('click', () => {
           setSelectedStages([]);
           currentMatchStages = [0, 0, 0, 0, 0];
@@ -2348,24 +2286,11 @@
         document.getElementById('inputWeaponCustom').addEventListener('input', () => autoSaveDraft(false));
         document.getElementById('inputMemo').addEventListener('input', () => autoSaveDraft(false));
 
-        // 試合ボタン・ステージ切り替え・「他」ボタン
+        // 試合ボタン・ステージ選択ポップアップ
         document.getElementById('matchButtonsContainer').addEventListener('click', (e) => {
           const pickBtn = e.target.closest('button[data-stage-pick-idx]');
           if (pickBtn) {
             openStagePickerModal(parseInt(pickBtn.dataset.stagePickIdx, 10));
-            return;
-          }
-          const stBtn = e.target.closest('button[data-stage-slot-idx]');
-          if (stBtn) {
-            const idx = parseInt(stBtn.dataset.stageSlotIdx, 10);
-            const cur = currentMatchStages[idx];
-            if (typeof cur === 'string') {
-              openStagePickerModal(idx);
-            } else {
-              currentMatchStages[idx] = (cur + 1) % 3; // 0:未 -> 1:ステ① -> 2:ステ② -> 0
-              renderMatchButtons();
-              autoSaveDraft(false);
-            }
             return;
           }
           const btn = e.target.closest('button[data-match-idx]');
@@ -2471,3 +2396,4 @@
     })();
   </script>
 </body>
+</html>

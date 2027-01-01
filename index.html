@@ -579,7 +579,7 @@
       </div>
       <div class="overflow-y-auto space-y-3 pr-0.5">
         <div id="stagePickerRecentSection" class="hidden space-y-1.5">
-          <div class="text-[10px] font-bold text-spla-cyan">直近・このセットのステージ</div>
+          <div class="text-[10px] font-bold text-spla-cyan">直近のステージ（最大2つ）</div>
           <div id="stagePickerRecentList" class="grid grid-cols-2 gap-1.5"></div>
         </div>
         <div class="space-y-1.5">
@@ -1582,12 +1582,30 @@
         activeStagePickerIdx = matchIdx;
         document.getElementById('stagePickerTitle').textContent = `${matchIdx + 1}試合目のステージを選択`;
 
-        // 直近・このセットで使っているステージを先頭に集める
-        const recentSet = new Set();
+        // 直近のステージを最大2つまで取得（今セット優先、足りなければ過去記録から補完）
+        const recentList = [];
+        const addRecent = (name) => {
+          const val = String(name || '').trim();
+          if (val && !recentList.includes(val) && recentList.length < 2) {
+            recentList.push(val);
+          }
+        };
+
         currentMatchStages.forEach(v => {
-          if (typeof v === 'string' && v.trim()) recentSet.add(v.trim());
+          if (typeof v === 'string') addRecent(v);
         });
-        const recentList = Array.from(recentSet);
+
+        if (recentList.length < 2) {
+          const pastRecords = getSortedRecords(currentRule);
+          for (let i = pastRecords.length - 1; i >= 0 && recentList.length < 2; i--) {
+            const rec = pastRecords[i];
+            const ms = normalizeMatchStages(rec.matchStages);
+            ms.forEach(v => {
+              if (typeof v === 'string') addRecent(v);
+            });
+            normalizeStages(rec.stages).forEach(addRecent);
+          }
+        }
 
         const recentSection = document.getElementById('stagePickerRecentSection');
         const recentContainer = document.getElementById('stagePickerRecentList');

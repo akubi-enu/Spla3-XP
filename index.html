@@ -42,6 +42,12 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
   <style>
+      .text-rainbow {
+      background: linear-gradient(90deg, #ff4d4d, #ffa64d, #ffff4d, #4dff88, #4dd2ff, #a64dff, #ff4da6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
     * { -webkit-tap-highlight-color: transparent; }
     body {
       background-color: #0f172a;
@@ -182,7 +188,7 @@
           <span class="text-[11px] font-bold text-slate-300">歴代最高XP（全シーズン共通）</span>
         </div>
         <div class="flex items-center gap-2 mt-1">
-          <span class="text-xl font-black text-spla-pink tabular-nums" id="statAllTimeBest">---</span>
+                    <span class="text-xl font-black text-rainbow tabular-nums" id="statAllTimeBest">---</span>
           <button type="button" id="btnEditAllTimeBest" aria-label="歴代最高XPを編集"
             class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-spla-pink/15 border border-spla-pink/35 text-[10px] font-bold text-spla-pink active:scale-95 transition">
             ✎ 編集
@@ -1229,8 +1235,18 @@
           if (typeof opts.seasonPeak === 'number') {
             drawHorizontalLine(chart, opts.seasonPeak, '#7F00FF', `今季最高: ${opts.seasonPeak.toFixed(1)}`, true);
           }
-          if (opts.showAllTime && typeof opts.allTimePeak === 'number') {
-            drawHorizontalLine(chart, opts.allTimePeak, '#f43f5e', `歴代最高: ${opts.allTimePeak.toFixed(1)}`, false);
+                    if (opts.showAllTime && typeof opts.allTimePeak === 'number') {
+            const { ctx, chartArea } = chart;
+            const grad = ctx.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+            grad.addColorStop(0,    '#ff4d4d');
+            grad.addColorStop(0.17, '#ffa64d');
+            grad.addColorStop(0.33, '#ffff4d');
+            grad.addColorStop(0.5,  '#4dff88');
+            grad.addColorStop(0.67, '#4dd2ff');
+            grad.addColorStop(0.83, '#a64dff');
+            grad.addColorStop(1,    '#ff4da6');
+            drawHorizontalLine(chart, opts.allTimePeak, grad, `歴代最高: ${opts.allTimePeak.toFixed(1)}`, false);
+          }
           }
         }
       };

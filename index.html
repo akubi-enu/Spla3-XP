@@ -1685,8 +1685,17 @@
             stBtn.textContent = 'ステ';
           }
 
+          // 最下段：その試合だけ全ステージから個別に選ぶ「✎」ボタン
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.dataset.stagePickIdx = String(idx);
+          editBtn.className = 'h-5 rounded-md bg-slate-900/80 border border-spla-border/70 text-[10px] text-slate-400 hover:text-spla-cyan hover:border-spla-cyan/50 active:scale-95 transition leading-none';
+          editBtn.textContent = '✎';
+          editBtn.title = `${idx + 1}戦目のステージを個別に選択`;
+
           wrap.appendChild(btn);
           wrap.appendChild(stBtn);
+          wrap.appendChild(editBtn);
           container.appendChild(wrap);
         });
 
@@ -1702,10 +1711,15 @@
         }
       }
 
-      // ステA / ステB の手動変更用ポップアップ
-      function openStagePickerForSlot(slotKey) {
-        activeSlotPicker = slotKey;
-        document.getElementById('stagePickerTitle').textContent = `ステージ${slotKey}を手動で選択`;
+      // ステA / ステB の手動変更、または試合ごとの個別選択用ポップアップ
+      function openStagePickerForSlot(targetKey) {
+        activeSlotPicker = targetKey;
+        const isMatch = String(targetKey).startsWith('match_');
+        const matchIdx = isMatch ? parseInt(targetKey.split('_')[1], 10) : -1;
+
+        document.getElementById('stagePickerTitle').textContent = isMatch
+          ? `${matchIdx + 1}戦目のステージを個別に選択`
+          : `ステージ${targetKey}を手動で選択`;
 
         // 直近のステージを最大2つまで取得
         const recentList = [];
@@ -1745,7 +1759,9 @@
 
         const allContainer = document.getElementById('stagePickerAllList');
         allContainer.innerHTML = '';
-        const currentVal = slotKey === 'A' ? currentSlotStages[0] : currentSlotStages[1];
+        const currentVal = isMatch
+          ? (typeof currentMatchStages[matchIdx] === 'string' ? currentMatchStages[matchIdx] : '')
+          : (targetKey === 'A' ? currentSlotStages[0] : currentSlotStages[1]);
         STAGES.forEach(name => {
           const isSelected = currentVal === name;
           const b = document.createElement('button');
@@ -2434,8 +2450,14 @@
         document.getElementById('inputWeaponCustom').addEventListener('input', () => autoSaveDraft(false));
         document.getElementById('inputMemo').addEventListener('input', () => autoSaveDraft(false));
 
-        // 試合ボタン：上段は○×切替、下段は1タップで A → B → 未設定 切替（長押しなし）
+        // 試合ボタン：上段は○×切替、中段は1タップで A → B → 未設定 切替、最下段は個別「✎」
         document.getElementById('matchButtonsContainer').addEventListener('click', (e) => {
+          const pickBtn = e.target.closest('button[data-stage-pick-idx]');
+          if (pickBtn) {
+            const idx = parseInt(pickBtn.dataset.stagePickIdx, 10);
+            openStagePickerForSlot(`match_${idx}`);
+            return;
+          }
           const cycleBtn = e.target.closest('button[data-stage-cycle-idx]');
           if (cycleBtn) {
             const idx = parseInt(cycleBtn.dataset.stageCycleIdx, 10);
@@ -2466,11 +2488,16 @@
           autoSaveDraft(false);
         });
 
-        // ステージ選択ポップアップの操作（ステA/Bを更新）
+        // ステージ選択ポップアップの操作（ステA/B または 各試合を個別に更新）
         document.getElementById('btnCloseStagePicker').addEventListener('click', closeStagePickerModal);
         document.getElementById('btnStagePickerUnset').addEventListener('click', () => {
-          if (activeSlotPicker === 'A') currentSlotStages[0] = '';
-          if (activeSlotPicker === 'B') currentSlotStages[1] = '';
+          if (String(activeSlotPicker).startsWith('match_')) {
+            const idx = parseInt(activeSlotPicker.split('_')[1], 10);
+            currentMatchStages[idx] = 0;
+          } else {
+            if (activeSlotPicker === 'A') currentSlotStages[0] = '';
+            if (activeSlotPicker === 'B') currentSlotStages[1] = '';
+          }
           renderSlotButtons();
           renderMatchButtons();
           autoSaveDraft(false);
@@ -2480,8 +2507,13 @@
           const b = e.target.closest('button[data-pick-stage]');
           if (!b || !activeSlotPicker) return;
           const newName = b.dataset.pickStage;
-          if (activeSlotPicker === 'A') currentSlotStages[0] = newName;
-          if (activeSlotPicker === 'B') currentSlotStages[1] = newName;
+          if (String(activeSlotPicker).startsWith('match_')) {
+            const idx = parseInt(activeSlotPicker.split('_')[1], 10);
+            currentMatchStages[idx] = newName;
+          } else {
+            if (activeSlotPicker === 'A') currentSlotStages[0] = newName;
+            if (activeSlotPicker === 'B') currentSlotStages[1] = newName;
+          }
           renderSlotButtons();
           renderMatchButtons();
           autoSaveDraft(false);

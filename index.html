@@ -60,22 +60,32 @@
 <body class="min-h-screen flex flex-col font-sans antialiased">
 
   <!-- ヘッダー -->
-  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-spla-border px-4 py-3">
-    <div class="max-w-lg mx-auto flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-8 h-8 rounded-xl bg-spla-lime text-slate-950 font-black text-lg flex items-center justify-center shadow-[0_0_12px_rgba(163,230,53,0.4)]">
+  <header class="sticky top-0 z-30 bg-[#0f172a]/95 backdrop-blur-md border-b border-spla-border px-3.5 py-2.5">
+    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2 min-w-0 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-spla-lime text-slate-950 font-black text-lg flex items-center justify-center shadow-[0_0_12px_rgba(163,230,53,0.4)] shrink-0">
           X
         </div>
-        <div>
-          <h1 class="text-base font-extrabold tracking-tight leading-none text-white">Xマッチ 備忘録</h1>
-          <p class="text-[11px] text-slate-400 mt-0.5" id="headerRuleLabel">ガチエリアの記録</p>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-tight leading-none text-white whitespace-nowrap">Xマッチ 備忘録</h1>
+          <p class="text-[10px] text-slate-400 mt-0.5 truncate" id="headerRuleLabel">ガチエリアの記録</p>
         </div>
       </div>
-      <button type="button" id="btnOpenSettings" class="p-2.5 rounded-xl bg-spla-card border border-spla-border text-slate-300 hover:text-white active:scale-95 transition" aria-label="設定・バックアップ">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
-        </svg>
-      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" id="btnOpenAddModal"
+          class="flex items-center gap-1 px-3 py-2 rounded-xl bg-spla-lime text-slate-950 font-black text-xs shadow-[0_2px_10px_rgba(163,230,53,0.3)] active:scale-95 transition whitespace-nowrap">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
+          </svg>
+          XPを記録
+        </button>
+        <button type="button" id="btnOpenSettings" class="p-2 rounded-xl bg-spla-card border border-spla-border text-slate-300 hover:text-white active:scale-95 transition" aria-label="設定・バックアップ">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"></path>
+          </svg>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -123,15 +133,6 @@
           </div>
         </div>
       </section>
-
-      <!-- XPを記録ボタン -->
-      <button type="button" id="btnOpenAddModal"
-        class="w-full flex items-center justify-center gap-2 py-3 rounded-2xl bg-spla-lime text-slate-950 font-black text-sm shadow-[0_4px_16px_rgba(163,230,53,0.3)] active:scale-[0.98] transition">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path>
-        </svg>
-        XPを記録
-      </button>
     </div>
   </div>
 
